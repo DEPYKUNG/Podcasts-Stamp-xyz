@@ -8,6 +8,8 @@
   --line: #cfc8b8;
   --red: #b74735;
   --white: #fffdf7;
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --font-mono: "SFMono-Regular", "SF Mono", "Roboto Mono", "Courier New", monospace;
 }
 
 * {

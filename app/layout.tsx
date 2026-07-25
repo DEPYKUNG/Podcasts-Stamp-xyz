@@ -1,18 +1,5 @@
 import type { Metadata } from "next";
-import { Noto_Serif_SC, Space_Mono } from "next/font/google";
 import "./globals.css";
-
-const notoSerif = Noto_Serif_SC({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-});
-
-const spaceMono = Space_Mono({
-  variable: "--font-mono",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
 
 export const metadata: Metadata = {
   title: "节目封面邮局｜中文播客封面收藏",
@@ -30,9 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="zh-CN">
-      <body className={`${notoSerif.variable} ${spaceMono.variable}`}>
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }
