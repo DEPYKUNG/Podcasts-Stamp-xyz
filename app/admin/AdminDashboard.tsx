@@ -2,15 +2,57 @@
 import { useEffect, useState } from "react";
 
 type Candidate = Record<string, string | number | null>;
+type PodcastPreview = { id:string; title:string; author:string; description:string; url:string; image:{url:string;width?:number;height?:number;format?:string} };
+
 export default function AdminDashboard(){
-  const [data,setData]=useState<{candidates:Candidate[];runs:Candidate[]}>({candidates:[],runs:[]}); const [q,setQ]=useState(""); const [results,setResults]=useState<Candidate[]>([]); const [message,setMessage]=useState("");
+  const [data,setData]=useState<{candidates:Candidate[];runs:Candidate[]}>({candidates:[],runs:[]});
+  const [podcastUrl,setPodcastUrl]=useState("");
+  const [preview,setPreview]=useState<PodcastPreview|null>(null);
+  const [message,setMessage]=useState("");
+  const [busy,setBusy]=useState(false);
   const refresh=()=>fetch("/api/admin/candidates").then(r=>r.json()).then(setData).catch(()=>setMessage("后台数据暂时无法读取。"));
   useEffect(refresh,[]);
-  const search=async(e:React.FormEvent)=>{e.preventDefault();setMessage("正在搜索小宇宙…");const r=await fetch(`/api/admin/search?q=${encodeURIComponent(q)}`);const json=await r.json();if(!r.ok){setResults([]);setMessage(json.stoppedForAccessLimit?"小宇宙当前要求登录或限制访问，本次搜索已安全停止。":"搜索失败，请检查名称后重试。");return;}setResults(json.items??[]);setMessage(`${json.items?.length??0} 个结果`);};
-  const add=async(id:string)=>{const r=await fetch("/api/admin/podcasts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id})});setMessage(r.ok?"已加入候选库。":"加入失败，请稍后重试。");if(r.ok)refresh();};
-  const save=async(row:Candidate, published:boolean)=>{const id=String(row.id);const form=document.querySelector<HTMLFormElement>(`form[data-id="${id}"]`);if(!form)return;const fd=new FormData(form);const r=await fetch(`/api/admin/curations/${id}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({isPublished:published,issue:fd.get("issue"),category:fd.get("category"),designNote:fd.get("designNote"),accent:fd.get("accent"),sortOrder:Number(fd.get("sortOrder"))})});setMessage(r.ok?"精选状态已更新。":"保存失败。");if(r.ok)refresh();};
-  return <main className="admin-shell"><header className="admin-header"><div><p className="eyebrow">PRIVATE DESK</p><h1>封面收录台</h1></div><a href="/signout-with-chatgpt?return_to=%2F">退出</a></header>
-    <section className="admin-search"><h2>按节目名称收录</h2><form onSubmit={search}><input value={q} onChange={e=>setQ(e.target.value)} minLength={2} placeholder="输入节目名称"/><button>搜索</button></form><p aria-live="polite">{message}</p>{results.map(r=><div className="search-result" key={String(r.id)}><div><b>{String(r.title)}</b><span>{String(r.author??"")}</span></div><button onClick={()=>add(String(r.id))}>加入候选</button></div>)}</section>
-    <section><div className="admin-section-title"><h2>候选与精选</h2><span>{data.candidates.length} 个节目</span></div><div className="candidate-list">{data.candidates.map(row=><form className="candidate-row" data-id={String(row.id)} key={String(row.id)} onSubmit={e=>e.preventDefault()}><img src={String(row.image_url||"")} alt="" onError={e=>{e.currentTarget.style.visibility="hidden"}}/><div className="candidate-main"><b>{String(row.title)}</b><span>{String(row.author)}</span><input name="designNote" defaultValue={String(row.design_note??"")} placeholder="设计说明"/></div><input name="issue" defaultValue={String(row.issue??"")} placeholder="NO. 013"/><select name="category" defaultValue={String(row.curation_category??row.category??"生活")}><option>文化</option><option>生活</option><option>社会</option><option>叙事</option></select><input name="accent" type="color" defaultValue={String(row.accent??"#b74735")}/><input name="sortOrder" type="number" defaultValue={Number(row.sort_order??9999)}/><button onClick={()=>save(row,!Boolean(row.is_published))}>{row.is_published?"撤下":"发布"}</button></form>)}</div></section>
-    <section><div className="admin-section-title"><h2>采集任务</h2><span>最近 {data.runs.length} 次</span></div><div className="run-list">{data.runs.map(run=><div key={String(run.id)}><b>{String(run.status)}</b><span>{String(run.started_at)}</span><span>请求 {String(run.request_count)} · 新增 {String(run.added_count)} · 失败 {String(run.failed_count)}</span><small>{String(run.error_summary??"")}</small></div>)}</div></section></main>;
+
+  const readPodcast=async(e:React.FormEvent)=>{
+    e.preventDefault(); setBusy(true); setMessage("正在读取节目封面…"); setPreview(null);
+    const r=await fetch("/api/admin/podcasts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"preview",url:podcastUrl})});
+    const json=await r.json(); setBusy(false);
+    if(!r.ok){setMessage("无法读取，请确认这是小宇宙节目主页链接。");return;}
+    setPreview(json.podcast); setMessage("已读取。确认信息后即可发布。");
+  };
+
+  const createPodcast=async(e:React.FormEvent<HTMLFormElement>)=>{
+    e.preventDefault(); if(!preview)return; setBusy(true); setMessage("正在创建精选…");
+    const fd=new FormData(e.currentTarget);
+    const payload={action:"create",url:podcastUrl,title:fd.get("title"),author:fd.get("author"),category:fd.get("category"),issue:fd.get("issue"),designNote:fd.get("designNote"),accent:fd.get("accent"),sortOrder:Number(fd.get("sortOrder")),isPublished:fd.get("isPublished")==="on"};
+    const r=await fetch("/api/admin/podcasts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+    setBusy(false);
+    if(!r.ok){setMessage("创建失败，请检查填写内容后重试。");return;}
+    setMessage(payload.isPublished?"精选已发布到首页。":"精选已保存为未发布。"); setPreview(null); setPodcastUrl(""); refresh();
+  };
+
+  const save=async(row:Candidate,published:boolean)=>{const id=String(row.id);const form=document.querySelector<HTMLFormElement>(`form[data-id="${id}"]`);if(!form)return;const fd=new FormData(form);const r=await fetch(`/api/admin/curations/${id}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({isPublished:published,issue:fd.get("issue"),category:fd.get("category"),designNote:fd.get("designNote"),accent:fd.get("accent"),sortOrder:Number(fd.get("sortOrder"))})});setMessage(r.ok?"精选状态已更新。":"保存失败。");if(r.ok)refresh();};
+
+  return <main className="admin-shell">
+    <header className="admin-header"><div><p className="eyebrow">PRIVATE DESK</p><h1>封面收录台</h1></div><a href="/signout-with-chatgpt?return_to=%2F">退出</a></header>
+
+    <section className="admin-create">
+      <div className="admin-create-heading"><div><p className="eyebrow">QUICK PUBLISH</p><h2>新建精选播客封面</h2></div><p>粘贴节目主页，读取封面后直接发布。<br/>不需要等待自动采集。</p></div>
+      <form className="url-reader" onSubmit={readPodcast}><input type="url" value={podcastUrl} onChange={e=>setPodcastUrl(e.target.value)} required placeholder="https://www.xiaoyuzhoufm.com/podcast/…" aria-label="小宇宙节目主页链接"/><button disabled={busy}>{busy?"读取中…":"读取节目"}</button></form>
+      <p className="admin-message" aria-live="polite">{message}</p>
+      {preview&&<form className="create-editor" onSubmit={createPodcast}>
+        <div className="create-cover"><img src={preview.image.url} alt={`${preview.title}节目封面`}/><span>{preview.image.width&&preview.image.height?`${preview.image.width} × ${preview.image.height}`:"原始封面"}</span></div>
+        <div className="create-fields">
+          <label>节目名称<input name="title" defaultValue={preview.title} required/></label>
+          <label>主理人<input name="author" defaultValue={preview.author}/></label>
+          <div className="create-field-row"><label>展示编号<input name="issue" defaultValue={`NO. ${String(data.candidates.length+1).padStart(3,"0")}`} placeholder="NO. 013"/></label><label>排序<input name="sortOrder" type="number" defaultValue={data.candidates.length+1} min="1"/></label><label>分类<select name="category" defaultValue="生活"><option>文化</option><option>生活</option><option>社会</option><option>叙事</option></select></label><label className="accent-field">强调色<input name="accent" type="color" defaultValue="#b74735"/></label></div>
+          <label>入选设计说明<textarea name="designNote" rows={3} placeholder="这张封面为什么值得被收藏？" required/></label>
+          <div className="create-actions"><label className="publish-check"><input name="isPublished" type="checkbox" defaultChecked/> 创建后立即发布</label><button disabled={busy}>{busy?"正在保存…":"创建精选"}</button></div>
+        </div>
+      </form>}
+    </section>
+
+    <section><div className="admin-section-title"><h2>已有精选</h2><span>{data.candidates.length} 个节目</span></div><div className="candidate-list">{data.candidates.map(row=><form className="candidate-row" data-id={String(row.id)} key={String(row.id)} onSubmit={e=>e.preventDefault()}><img src={String(row.image_url||"")} alt="" onError={e=>{e.currentTarget.style.visibility="hidden"}}/><div className="candidate-main"><b>{String(row.title)}</b><span>{String(row.author)}</span><input name="designNote" defaultValue={String(row.design_note??"")} placeholder="设计说明"/></div><input name="issue" defaultValue={String(row.issue??"")} placeholder="NO. 013"/><select name="category" defaultValue={String(row.curation_category??row.category??"生活")}><option>文化</option><option>生活</option><option>社会</option><option>叙事</option></select><input name="accent" type="color" defaultValue={String(row.accent??"#b74735")}/><input name="sortOrder" type="number" defaultValue={Number(row.sort_order??9999)}/><button onClick={()=>save(row,!Boolean(row.is_published))}>{row.is_published?"撤下":"发布"}</button></form>)}</div></section>
+    <details className="crawl-details"><summary>自动采集记录（辅助功能）</summary><div className="run-list">{data.runs.map(run=><div key={String(run.id)}><b>{String(run.status)}</b><span>{String(run.started_at)}</span><span>请求 {String(run.request_count)} · 新增 {String(run.added_count)} · 失败 {String(run.failed_count)}</span><small>{String(run.error_summary??"")}</small></div>)}</div></details>
+  </main>;
 }

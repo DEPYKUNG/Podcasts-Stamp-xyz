@@ -1,8 +1,8 @@
 # 节目封面邮局 · Podcast Cover Post Office
 
-一个持续发现小宇宙节目、由管理员人工精选公开封面的轻量视觉索引。公开页保留原有 12 个种子节目以及搜索、分类、随机抽取、详情和本地收藏体验；候选节目与采集状态仅在私有后台展示。
+一个由管理员人工精选小宇宙播客封面的轻量视觉索引。公开页保留原有 12 个种子节目以及搜索、分类、随机抽取、详情和本地收藏体验；管理员可在私有后台粘贴小宇宙节目主页，读取封面并立即发布。
 
-A visual index that continuously discovers Xiaoyuzhou shows while keeping publication human-curated. The public archive preserves its original twelve seeds and its search, category, random-pick, detail, and device-local bookmark interactions. Candidates and crawl status remain private.
+A human-curated visual index of Xiaoyuzhou podcast covers. The public archive preserves its original twelve seeds and its search, category, random-pick, detail, and device-local bookmark interactions. An administrator can paste a Xiaoyuzhou podcast URL, review its cover metadata, and publish it immediately.
 
 ## 数据边界 · Data boundaries
 
@@ -29,7 +29,7 @@ A visual index that continuously discovers Xiaoyuzhou shows while keeping public
 - `GET /api/covers`：公开精选，支持 `category`、`q`、`limit`、`offset`。
 - `GET /api/admin/candidates`：候选、精选状态与历次采集任务，仅管理员。
 - `GET /api/admin/search?q=`：按节目名称请求小宇宙搜索，仅管理员。
-- `POST /api/admin/podcasts`：用公开节目页校验后加入候选，仅管理员。
+- `POST /api/admin/podcasts`：预览公开节目页，或连同精选信息创建并立即发布，仅管理员。
 - `POST /api/admin/curations/:id`：编辑并发布或撤下精选，仅管理员。
 - `POST /api/ingest/podcasts`、`POST /api/ingest/runs`：HMAC 签名采集写入。
 
