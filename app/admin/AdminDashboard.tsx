@@ -18,7 +18,7 @@ export default function AdminDashboard(){
     e.preventDefault(); setBusy(true); setMessage("正在读取节目封面…"); setPreview(null);
     const r=await fetch("/api/admin/podcasts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"preview",url:podcastUrl})});
     const json=await r.json(); setBusy(false);
-    if(!r.ok){setMessage("无法读取，请确认这是小宇宙节目主页链接。");return;}
+    if(!r.ok){const reason=String(json.error??"");setMessage(reason.includes("ACCESS_STOP")?"小宇宙暂时限制了读取请求，请稍后再试。":"无法读取该节目，请确认链接后重试。");return;}
     setPreview(json.podcast); setMessage("已读取。确认信息后即可发布。");
   };
 
