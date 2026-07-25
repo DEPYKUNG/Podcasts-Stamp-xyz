@@ -9,6 +9,7 @@ export default function AdminDashboard(){
   const [podcastUrl,setPodcastUrl]=useState("");
   const [preview,setPreview]=useState<PodcastPreview|null>(null);
   const [message,setMessage]=useState("");
+  const [savingId,setSavingId]=useState<string|null>(null);
   const [busy,setBusy]=useState(false);
   const refresh=()=>fetch("/api/admin/candidates").then(r=>r.json()).then(setData).catch(()=>setMessage("后台数据暂时无法读取。"));
   useEffect(refresh,[]);
@@ -31,7 +32,13 @@ export default function AdminDashboard(){
     setMessage(payload.isPublished?"精选已发布到首页。":"精选已保存为未发布。"); setPreview(null); setPodcastUrl(""); refresh();
   };
 
-  const save=async(row:Candidate,published:boolean)=>{const id=String(row.id);const form=document.querySelector<HTMLFormElement>(`form[data-id="${id}"]`);if(!form)return;const fd=new FormData(form);const r=await fetch(`/api/admin/curations/${id}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({isPublished:published,issue:fd.get("issue"),category:fd.get("category"),designNote:fd.get("designNote"),accent:fd.get("accent"),sortOrder:Number(fd.get("sortOrder"))})});setMessage(r.ok?"精选状态已更新。":"保存失败。");if(r.ok)refresh();};
+  const save=async(row:Candidate,published?:boolean)=>{
+    const id=String(row.id);const form=document.querySelector<HTMLFormElement>(`form[data-id="${id}"]`);if(!form)return;
+    const fd=new FormData(form);setSavingId(id);setMessage("正在保存精选…");
+    const payload={issue:fd.get("issue"),category:fd.get("category"),designNote:fd.get("designNote"),accent:fd.get("accent"),sortOrder:Number(fd.get("sortOrder")),...(published===undefined?{}:{isPublished:published})};
+    const r=await fetch(`/api/admin/curations/${id}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
+    setSavingId(null);setMessage(r.ok?(published===undefined?"精选内容已保存。":published?"精选已发布。":"精选已撤下。"):"保存失败，请检查填写内容后重试。");if(r.ok)refresh();
+  };
 
   return <main className="admin-shell">
     <header className="admin-header"><div><p className="eyebrow">PRIVATE DESK</p><h1>封面收录台</h1></div><a href="/signout-with-chatgpt?return_to=%2F">退出</a></header>
@@ -52,7 +59,7 @@ export default function AdminDashboard(){
       </form>}
     </section>
 
-    <section><div className="admin-section-title"><h2>已有精选</h2><span>{data.candidates.length} 个节目</span></div><div className="candidate-list">{data.candidates.map(row=><form className="candidate-row" data-id={String(row.id)} key={String(row.id)} onSubmit={e=>e.preventDefault()}><img src={String(row.image_url||"")} alt="" onError={e=>{e.currentTarget.style.visibility="hidden"}}/><div className="candidate-main"><b>{String(row.title)}</b><span>{String(row.author)}</span><input name="designNote" defaultValue={String(row.design_note??"")} placeholder="设计说明"/></div><input name="issue" defaultValue={String(row.issue??"")} placeholder="NO. 013"/><select name="category" defaultValue={String(row.curation_category??row.category??"生活")}><option>文化</option><option>生活</option><option>社会</option><option>叙事</option></select><input name="accent" type="color" defaultValue={String(row.accent??"#b74735")}/><input name="sortOrder" type="number" defaultValue={Number(row.sort_order??9999)}/><button onClick={()=>save(row,!Boolean(row.is_published))}>{row.is_published?"撤下":"发布"}</button></form>)}</div></section>
+    <section><div className="admin-section-title"><h2>已有精选</h2><span>{data.candidates.length} 个节目</span></div><div className="candidate-list">{data.candidates.map(row=>{const id=String(row.id);const saving=savingId===id;return <form className="candidate-row" data-id={id} key={id} onSubmit={e=>{e.preventDefault();save(row);}}><img src={String(row.image_url||"")} alt="" onError={e=>{e.currentTarget.style.visibility="hidden"}}/><div className="candidate-main"><b>{String(row.title)}</b><span>{String(row.author)}</span><input name="designNote" defaultValue={String(row.design_note??"")} placeholder="设计说明"/></div><input name="issue" defaultValue={String(row.issue??"")} placeholder="NO. 013"/><select name="category" defaultValue={String(row.curation_category??row.category??"生活")}><option>文化</option><option>生活</option><option>社会</option><option>叙事</option></select><input name="accent" type="color" defaultValue={String(row.accent??"#b74735")}/><input name="sortOrder" type="number" defaultValue={Number(row.sort_order??9999)} min="1"/><div className="candidate-actions"><button type="submit" disabled={saving}>保存</button><button type="button" className="secondary" disabled={saving} onClick={()=>save(row,!Boolean(row.is_published))}>{row.is_published?"撤下":"发布"}</button></div></form>})}</div></section>
     <details className="crawl-details"><summary>自动采集记录（辅助功能）</summary><div className="run-list">{data.runs.map(run=><div key={String(run.id)}><b>{String(run.status)}</b><span>{String(run.started_at)}</span><span>请求 {String(run.request_count)} · 新增 {String(run.added_count)} · 失败 {String(run.failed_count)}</span><small>{String(run.error_summary??"")}</small></div>)}</div></details>
   </main>;
 }
