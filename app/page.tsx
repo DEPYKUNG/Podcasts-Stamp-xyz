@@ -1,21 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { seedCovers } from "../lib/covers";
+import type { Cover } from "../lib/types";
 
-type Cover = {
-  id: string;
-  title: string;
-  author: string;
-  category: "文化" | "生活" | "社会" | "叙事";
-  image: string;
-  accent: string;
-  issue: string;
-  year: number;
-  url: string;
-  note: string;
-};
-
-const covers: Cover[] = [
+const legacyCovers: Cover[] = [
   {
     id: "zhengmian",
     title: "正面连接",
@@ -165,15 +154,27 @@ const covers: Cover[] = [
 const categories = ["全部", "文化", "生活", "社会", "叙事"] as const;
 
 export default function Home() {
+  const [covers, setCovers] = useState<Cover[]>(seedCovers.length ? seedCovers : legacyCovers);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<(typeof categories)[number]>("全部");
-  const [collected, setCollected] = useState<string[]>([]);
+  const [collected, setCollected] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    try { return JSON.parse(window.localStorage.getItem("cover-post-collected") ?? "[]"); }
+    catch { return []; }
+  });
   const [selected, setSelected] = useState<Cover | null>(null);
   const [showCollected, setShowCollected] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("cover-post-collected");
-    if (saved) setCollected(JSON.parse(saved));
+    fetch("/api/covers?limit=50")
+      .then((response) => response.ok ? response.json() : Promise.reject())
+      .then((data: { items?: Cover[] }) => {
+        if (data.items?.length) setCovers(data.items.map((item) => ({
+          ...item,
+          year: seedCovers.find((seed) => seed.id === item.id)?.year ?? item.year,
+        })));
+      })
+      .catch(() => undefined);
   }, []);
 
   useEffect(() => {
@@ -193,7 +194,7 @@ export default function Home() {
       const matchesCollected = !showCollected || collected.includes(cover.id);
       return matchesCategory && matchesQuery && matchesCollected;
     });
-  }, [category, collected, query, showCollected]);
+  }, [category, collected, covers, query, showCollected]);
 
   const toggleCollect = (id: string) => {
     const next = collected.includes(id)
@@ -336,6 +337,7 @@ export default function Home() {
                         src={cover.image}
                         alt={`${cover.title}节目封面，保持完整一比一比例`}
                         loading={index > 5 ? "lazy" : "eager"}
+                        onError={(event) => { event.currentTarget.style.visibility = "hidden"; }}
                       />
                     </span>
                   </span>
@@ -387,6 +389,8 @@ export default function Home() {
         <p>
           这里想保存的不是“最好看”的标准答案，而是中文播客如何用一张方图表达自己的无数种可能。
           每张封面都属于它的创作者与节目，这里只做非商业的设计索引，并链接回原节目。
+          数据来自小宇宙公开可访问页面，每周尝试更新一次；本站与小宇宙无官方关联。权利人如需更正或移除，
+          请通过项目仓库联系维护者。
         </p>
       </section>
 
@@ -416,7 +420,7 @@ export default function Home() {
             </button>
             <div className="modal-art" style={{ backgroundColor: `${selected.accent}18` }}>
               <span className="stamp-perforation large">
-                <img src={selected.image} alt={`${selected.title}完整节目封面`} />
+                <img src={selected.image} alt={`${selected.title}完整节目封面`} onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
               </span>
             </div>
             <div className="modal-copy">

@@ -1,0 +1,67 @@
+import type { PodcastRecord } from "./types";
+import { validateCoverUrl } from "./images";
+
+export type DiscoveryPage = { podcasts: PodcastRecord[]; cursor: string | null; done: boolean };
+export interface PodcastDiscoverySource {
+  discover(cursor?: string | null): Promise<DiscoveryPage>;
+  search(keyword: string): Promise<PodcastRecord[]>;
+  getPodcast(id: string): Promise<PodcastRecord>;
+}
+
+type PagePodcast = { pid?: string; title?: string; author?: string; brief?: string; description?: string; image?: { picUrl?: string; width?: number; height?: number; format?: string } };
+
+export function parsePodcastPage(html: string, expectedId?: string): PodcastRecord {
+  const match = html.match(/<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);
+  if (!match) throw new Error("XIAOYUZHOU_STRUCTURED_DATA_MISSING");
+  const data = JSON.parse(match[1]) as { props?: { pageProps?: { podcast?: PagePodcast } } };
+  const podcast = data.props?.pageProps?.podcast;
+  if (!podcast?.pid || !podcast.title || !podcast.image?.picUrl) throw new Error("XIAOYUZHOU_PODCAST_INVALID");
+  if (expectedId && podcast.pid !== expectedId) throw new Error("XIAOYUZHOU_ID_MISMATCH");
+  const imageCheck = validateCoverUrl(podcast.image.picUrl, podcast.image.width, podcast.image.height);
+  if (!imageCheck.valid) throw new Error(`XIAOYUZHOU_IMAGE_${imageCheck.reason.toUpperCase()}`);
+  return {
+    id: podcast.pid,
+    title: podcast.title,
+    author: podcast.author ?? "",
+    description: podcast.description ?? podcast.brief ?? "",
+    url: `https://www.xiaoyuzhoufm.com/podcast/${podcast.pid}`,
+    image: { url: podcast.image.picUrl, width: podcast.image.width, height: podcast.image.height, format: podcast.image.format },
+  };
+}
+
+export class XiaoyuzhouClientSource implements PodcastDiscoverySource {
+  private readonly publicBase = "https://www.xiaoyuzhoufm.com";
+  private readonly apiBase = "https://api.xiaoyuzhoufm.com";
+  private async request(path: string, init?: RequestInit) {
+    const response = await fetch(path.startsWith("http") ? path : `${this.apiBase}${path}`, { ...init, headers: { accept: "application/json,text/html", "user-agent": "Podcasts-Stamp/1.0 (+non-commercial cover index)", ...init?.headers }, signal: AbortSignal.timeout(12000) });
+    if (response.status === 401 || response.status === 403 || response.status === 429) throw new Error(`XIAOYUZHOU_ACCESS_STOP_${response.status}`);
+    if (!response.ok) throw new Error(`XIAOYUZHOU_HTTP_${response.status}`);
+    return response;
+  }
+  async getPodcast(id: string) {
+    if (!/^[a-f0-9]{24}$/.test(id)) throw new Error("INVALID_PODCAST_ID");
+    const response = await this.request(`${this.publicBase}/podcast/${id}`);
+    return parsePodcastPage(await response.text(), id);
+  }
+  async search(keyword: string) {
+    const value = keyword.trim();
+    if (value.length < 2 || value.length > 80) throw new Error("INVALID_SEARCH_QUERY");
+    const response = await this.request("/v1/search/create", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ keyword: value, type: "PODCAST", limit: 10 }) });
+    const data = await response.json() as { data?: Array<{ pid?: string }> };
+    const ids = [...new Set((data.data ?? []).map((item) => item.pid).filter((id): id is string => Boolean(id)))].slice(0, 10);
+    const results: PodcastRecord[] = [];
+    for (const id of ids) { results.push(await this.getPodcast(id)); await randomDelay(350, 700); }
+    return results;
+  }
+  async discover(cursor?: string | null) {
+    const response = await this.request("/v1/discovery-feed/list", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cursor: cursor ?? null, limit: 20 }) });
+    const data = await response.json() as { data?: Array<{ pid?: string }>; cursor?: string | null; loadMoreKey?: string | null };
+    const ids = [...new Set((data.data ?? []).map((item) => item.pid).filter((id): id is string => Boolean(id)))].slice(0, 20);
+    const podcasts: PodcastRecord[] = [];
+    for (const id of ids) { podcasts.push(await this.getPodcast(id)); await randomDelay(450, 950); }
+    const next = data.cursor ?? data.loadMoreKey ?? null;
+    return { podcasts, cursor: next, done: !next };
+  }
+}
+
+export function randomDelay(min: number, max: number) { return new Promise((resolve) => setTimeout(resolve, min + Math.floor(Math.random() * (max - min + 1)))); }
