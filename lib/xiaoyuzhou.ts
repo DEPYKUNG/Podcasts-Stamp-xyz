@@ -21,11 +21,32 @@ export function extractPodcastId(value: string) {
 
 type PagePodcast = { pid?: string; title?: string; author?: string; brief?: string; description?: string; image?: { picUrl?: string; width?: number; height?: number; format?: string } };
 
+function metaContent(html: string, key: string) {
+  const tags = html.match(/<meta\b[^>]*>/gi) ?? [];
+  const tag = tags.find((value) => new RegExp(`(?:property|name)=["']${key.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}["']`, "i").test(value));
+  return tag?.match(/content=["']([^"']*)["']/i)?.[1];
+}
+
+function podcastFromPublicMetadata(html: string, expectedId?: string): PagePodcast | undefined {
+  if (!expectedId) return undefined;
+  const title = metaContent(html, "og:title");
+  const image = metaContent(html, "og:image");
+  if (!title || !image) return undefined;
+  const schemaMatch = html.match(/<script[^>]+(?:name=["']schema:podcast-show["']|type=["']application\/ld\+json["'])[^>]*>([\s\S]*?)<\/script>/i);
+  let schema: { author?: string; description?: string } = {};
+  try { schema = schemaMatch ? JSON.parse(schemaMatch[1]) : {}; } catch { /* Open Graph remains a valid fallback. */ }
+  return { pid: expectedId, title, author: schema.author ?? "", description: metaContent(html, "og:description") ?? schema.description ?? "", image: { picUrl: image } };
+}
+
 export function parsePodcastPage(html: string, expectedId?: string): PodcastRecord {
   const match = html.match(/<script[^>]+id=["']__NEXT_DATA__["'][^>]*>([\s\S]*?)<\/script>/i);
-  if (!match) throw new Error("XIAOYUZHOU_STRUCTURED_DATA_MISSING");
-  const data = JSON.parse(match[1]) as { props?: { pageProps?: { podcast?: PagePodcast } } };
-  const podcast = data.props?.pageProps?.podcast;
+  let podcast: PagePodcast | undefined;
+  if (match) {
+    const data = JSON.parse(match[1]) as { props?: { pageProps?: { podcast?: PagePodcast } } };
+    podcast = data.props?.pageProps?.podcast;
+  }
+  podcast ??= podcastFromPublicMetadata(html, expectedId);
+  if (!match && !podcast) throw new Error("XIAOYUZHOU_STRUCTURED_DATA_MISSING");
   if (!podcast?.pid || !podcast.title || !podcast.image?.picUrl) throw new Error("XIAOYUZHOU_PODCAST_INVALID");
   if (expectedId && podcast.pid !== expectedId) throw new Error("XIAOYUZHOU_ID_MISMATCH");
   const imageCheck = validateCoverUrl(podcast.image.picUrl, podcast.image.width, podcast.image.height);
