@@ -15,12 +15,12 @@ A human-curated visual index of Xiaoyuzhou podcast covers. The public archive pr
 
 ## 架构 · Architecture
 
-- `PodcastDiscoverySource` 隔离发现、搜索和节目详情；首个实现是 `XiaoyuzhouClientSource`。
-- `PodcastDiscoverySource` isolates discovery, search, and detail fetching; `XiaoyuzhouClientSource` is the first implementation.
+- 后台创建精选采用完全人工录入，不请求小宇宙节目页、搜索接口或发现接口。节目主页链接只用于提取 24 位节目 ID、公开页跳转和归档关联。
+- Admin curation creation is fully manual and does not request Xiaoyuzhou podcast pages, search, or discovery APIs. The podcast URL is only used for its 24-character ID, public-page linking, and archive association.
 - D1 表：`podcasts`、`podcast_images`、`curations`、`crawl_runs` 和防重放用的 `ingest_nonces`。
 - D1 tables: `podcasts`, `podcast_images`, `curations`, `crawl_runs`, and replay-protection `ingest_nonces`.
-- 图片继续使用受控 HTTPS 源地址，不启用 R2。允许域名目前为 `image.xyzcdn.net` 和 `static.xiaoyuzhoufm.com`。
-- Covers remain on allowlisted HTTPS source URLs; R2 is not enabled. Current image hosts are `image.xyzcdn.net` and `static.xiaoyuzhoufm.com`.
+- 图片由管理员提供受控的外部 HTTPS 地址，不启用 R2。精确允许 `image.xyzcdn.net`、`static.xiaoyuzhoufm.com` 和 `bts-image.xyzcdn.net`；服务端会确认地址可访问且返回图片 MIME 类型。人工封面的 `podcast_images.source_type` 为 `admin_url`，历史 `public_page` 与 `seed` 数据保持不变。
+- Admins provide allowlisted external HTTPS cover URLs; R2 is not enabled. Exact allowed hosts are `image.xyzcdn.net`, `static.xiaoyuzhoufm.com`, and `bts-image.xyzcdn.net`; the server verifies reachability and an image MIME type. Manual covers use `podcast_images.source_type = admin_url`, while historical `public_page` and `seed` records remain unchanged.
 - `CoverUrlProvider` 行为由 `resolveCoverUrl` 实现：未来后台 API 可覆盖当前图片地址，失败时保留最后有效地址。
 - `resolveCoverUrl` implements the cover-provider boundary: a future backend API may override the current URL, while failures retain the last valid URL.
 
@@ -28,8 +28,7 @@ A human-curated visual index of Xiaoyuzhou podcast covers. The public archive pr
 
 - `GET /api/covers`：公开精选，支持 `category`、`q`、`limit`、`offset`。
 - `GET /api/admin/candidates`：候选、精选状态与历次采集任务，仅管理员。
-- `GET /api/admin/search?q=`：按节目名称请求小宇宙搜索，仅管理员。
-- `POST /api/admin/podcasts`：预览公开节目页，或连同精选信息创建并立即发布，仅管理员。
+- `POST /api/admin/podcasts`：通过 `action: "create-manual"` 人工写入节目、外部封面与精选信息，可立即发布或保存为已撤下，仅管理员。该路径不访问小宇宙。
 - `POST /api/admin/curations/:id`：编辑并发布或撤下精选，仅管理员。
 - `POST /api/ingest/podcasts`、`POST /api/ingest/runs`：HMAC 签名采集写入。
 

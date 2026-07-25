@@ -1,15 +1,6 @@
 import { runtimeEnv } from "./db";
-
-const ALLOWED_IMAGE_HOSTS = new Set(["image.xyzcdn.net", "static.xiaoyuzhoufm.com"]);
-
-export function validateCoverUrl(value: string, width?: number | null, height?: number | null) {
-  let url: URL;
-  try { url = new URL(value); } catch { return { valid: false, reason: "invalid_url" } as const; }
-  if (url.protocol !== "https:") return { valid: false, reason: "https_required" } as const;
-  if (!ALLOWED_IMAGE_HOSTS.has(url.hostname)) return { valid: false, reason: "host_not_allowed" } as const;
-  if (width && height && Math.abs(width / height - 1) > 0.08) return { valid: false, reason: "unexpected_ratio" } as const;
-  return { valid: true } as const;
-}
+import { validateCoverUrl } from "./cover-url";
+export { validateCoverUrl } from "./cover-url";
 
 export async function resolveCoverUrl(currentUrl: string, podcastId: string) {
   const config = runtimeEnv();

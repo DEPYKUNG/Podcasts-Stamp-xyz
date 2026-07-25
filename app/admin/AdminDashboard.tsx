@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from "react";
 
 type Candidate = Record<string, string | number | null>;
-type PodcastPreview = { id:string; title:string; author:string; description:string; url:string; image:{url:string;width?:number;height?:number;format?:string} };
 type ViewMode = "list" | "grid" | "gallery";
 
 const views: Array<{id:ViewMode;label:string;hint:string}> = [
@@ -14,7 +13,8 @@ const views: Array<{id:ViewMode;label:string;hint:string}> = [
 export default function AdminDashboard(){
   const [data,setData]=useState<{candidates:Candidate[];runs:Candidate[]}>({candidates:[],runs:[]});
   const [podcastUrl,setPodcastUrl]=useState("");
-  const [preview,setPreview]=useState<PodcastPreview|null>(null);
+  const [imageUrl,setImageUrl]=useState("");
+  const [imagePreviewFailed,setImagePreviewFailed]=useState(false);
   const [message,setMessage]=useState("");
   const [savingId,setSavingId]=useState<string|null>(null);
   const [busy,setBusy]=useState(false);
@@ -28,21 +28,13 @@ export default function AdminDashboard(){
   const counts=useMemo(()=>({published:data.candidates.filter(row=>Boolean(row.is_published)).length,withdrawn:data.candidates.filter(row=>!Boolean(row.is_published)).length}),[data.candidates]);
   const visibleCandidates=useMemo(()=>data.candidates.filter(row=>statusFilter==="all"||(statusFilter==="published"?Boolean(row.is_published):!Boolean(row.is_published))),[data.candidates,statusFilter]);
 
-  const readPodcast=async(e:React.FormEvent)=>{
-    e.preventDefault();setBusy(true);setMessage("正在读取节目封面…");setPreview(null);
-    const r=await fetch("/api/admin/podcasts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"preview",url:podcastUrl})});
-    const json=await r.json();setBusy(false);
-    if(!r.ok){const reason=String(json.error??"");setMessage(reason.includes("ACCESS_STOP")?"小宇宙暂时限制了读取请求，请稍后再试。":"无法读取该节目，请确认链接后重试。");return;}
-    setPreview(json.podcast);setMessage("已读取。确认信息后即可发布。");
-  };
-
   const createPodcast=async(e:React.FormEvent<HTMLFormElement>)=>{
-    e.preventDefault();if(!preview)return;setBusy(true);setMessage("正在创建精选…");
+    e.preventDefault();setBusy(true);setMessage("正在验证封面并创建精选…");
     const fd=new FormData(e.currentTarget);
-    const payload={action:"create",url:podcastUrl,title:fd.get("title"),author:fd.get("author"),category:fd.get("category"),issue:fd.get("issue"),designNote:fd.get("designNote"),accent:fd.get("accent"),sortOrder:Number(fd.get("sortOrder")),isPublished:fd.get("isPublished")==="on"};
-    const r=await fetch("/api/admin/podcasts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});setBusy(false);
-    if(!r.ok){setMessage("创建失败，请检查填写内容后重试。");return;}
-    setMessage(payload.isPublished?"精选已发布到首页。":"精选已保存为已撤下。");setPreview(null);setPodcastUrl("");refresh();
+    const payload={action:"create-manual",url:podcastUrl,imageUrl,title:fd.get("title"),author:fd.get("author"),description:fd.get("description"),category:fd.get("category"),issue:fd.get("issue"),designNote:fd.get("designNote"),accent:fd.get("accent"),sortOrder:Number(fd.get("sortOrder")),isPublished:fd.get("isPublished")==="on"};
+    const r=await fetch("/api/admin/podcasts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});const json=await r.json();setBusy(false);
+    if(!r.ok){const reasons:Record<string,string>={invalid_podcast_url:"节目链接无效，请粘贴含 24 位 ID 的小宇宙节目主页链接。",invalid_url:"封面图片链接为空、过长或格式无效。",https_required:"封面图片必须使用 HTTPS 链接。",host_not_allowed:"封面图片域名不在允许列表中。",image_unreachable:"封面图片无法访问，请确认链接仍然有效。",redirect_not_allowed:"封面图片重定向到了不允许的域名。",not_an_image:"该链接返回的不是图片，请更换封面链接。",invalid_title:"请填写有效的节目名称。",invalid_author:"请填写有效的主理人。"};setMessage(reasons[String(json.error)]??"创建失败，请检查填写内容后重试。");return;}
+    setMessage(payload.isPublished?"精选已发布到首页。":"精选已保存为已撤下。");setPodcastUrl("");setImageUrl("");setImagePreviewFailed(false);refresh();
   };
 
   const save=async(row:Candidate,published?:boolean)=>{
@@ -65,16 +57,15 @@ export default function AdminDashboard(){
     <header className="admin-header"><div><p className="eyebrow">PRIVATE DESK</p><h1>封面收录台</h1></div><a href="/signout-with-chatgpt?return_to=%2F">退出</a></header>
 
     <section className="admin-create">
-      <div className="admin-create-heading"><div><p className="eyebrow">QUICK PUBLISH</p><h2>新建精选播客封面</h2></div><p>粘贴节目主页，读取封面后直接发布。<br/>不需要等待自动采集。</p></div>
-      <form className="url-reader" onSubmit={readPodcast}><input type="url" value={podcastUrl} onChange={e=>setPodcastUrl(e.target.value)} required placeholder="https://www.xiaoyuzhoufm.com/podcast/…" aria-label="小宇宙节目主页链接"/><button disabled={busy}>{busy?"读取中…":"读取节目"}</button></form>
-      <p className="admin-message" aria-live="polite">{message}</p>
-      {preview&&<form className="create-editor" onSubmit={createPodcast}>
-        <div className="create-cover"><img src={preview.image.url} alt={`${preview.title}节目封面`}/><span>{preview.image.width&&preview.image.height?`${preview.image.width} × ${preview.image.height}`:"原始封面"}</span></div>
-        <div className="create-fields"><label>节目名称<input name="title" defaultValue={preview.title} required/></label><label>主理人<input name="author" defaultValue={preview.author}/></label>
+      <div className="admin-create-heading"><div><p className="eyebrow">MANUAL ENTRY</p><h2>新建精选播客封面</h2></div><p>人工填写节目资料与封面链接。<br/>本站不会访问或抓取小宇宙节目页。</p></div>
+      <form className="create-editor manual-create-editor" onSubmit={createPodcast}>
+        <div className="create-cover"><div className="cover-preview">{imageUrl&&!imagePreviewFailed?<img src={imageUrl} alt="待创建的节目封面预览" onLoad={()=>setImagePreviewFailed(false)} onError={()=>setImagePreviewFailed(true)}/>:<div className="cover-placeholder"><b>{imagePreviewFailed?"封面预览失败":"封面预览"}</b><span>{imagePreviewFailed?"请检查图片链接":"填入链接后显示"}</span></div>}</div><span>封面链接会在创建时由服务端验证</span></div>
+        <div className="create-fields"><label>小宇宙节目主页链接<input type="url" value={podcastUrl} onChange={e=>setPodcastUrl(e.target.value)} required placeholder="https://www.xiaoyuzhoufm.com/podcast/…"/><small>仅用于提取节目 ID、跳转与归档关联，不会请求该页面。</small></label><label>封面图片链接<input type="url" value={imageUrl} onChange={e=>{setImageUrl(e.target.value);setImagePreviewFailed(false)}} required placeholder="https://bts-image.xyzcdn.net/….jpg"/><small>支持 image.xyzcdn.net、static.xiaoyuzhoufm.com 和 bts-image.xyzcdn.net。</small></label><label>节目名称<input name="title" required maxLength={160}/></label><label>主理人<input name="author" required maxLength={160}/></label><label>节目简介<textarea name="description" rows={3} maxLength={4000} placeholder="人工填写节目简介"/></label>
           <div className="create-field-row"><label>展示编号<input name="issue" defaultValue={`NO. ${String(data.candidates.length+1).padStart(3,"0")}`} placeholder="NO. 013"/></label><label>排序<input name="sortOrder" type="number" defaultValue={data.candidates.length+1} min="1"/></label><label>分类<select name="category" defaultValue="生活"><option>文化</option><option>生活</option><option>社会</option><option>叙事</option></select></label><label className="accent-field">强调色<input name="accent" type="color" defaultValue="#b74735"/></label></div>
           <label>入选设计说明<textarea name="designNote" rows={3} placeholder="这张封面为什么值得被收藏？" required/></label><div className="create-actions"><label className="publish-check"><input name="isPublished" type="checkbox" defaultChecked/> 创建后立即发布</label><button disabled={busy}>{busy?"正在保存…":"创建精选"}</button></div>
         </div>
-      </form>}
+      </form>
+      <p className="admin-message" aria-live="polite">{message}</p>
     </section>
 
     <section className="collection-desk">
