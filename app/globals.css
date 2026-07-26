@@ -325,9 +325,21 @@ a {
   border: 0;
   cursor: pointer;
   display: block;
+  isolation: isolate;
   padding: 0;
+  position: relative;
   transition: transform 220ms ease;
   width: 100%;
+}
+
+.hero-stamp::after {
+  background: var(--accent);
+  content: "";
+  inset: 7px -7px -7px 7px;
+  opacity: 0;
+  position: absolute;
+  transition: opacity 200ms ease;
+  z-index: -1;
 }
 
 .album-slot:nth-child(1) .hero-stamp { transform: rotate(-1.6deg); }
@@ -336,8 +348,12 @@ a {
 .album-slot:nth-child(4) .hero-stamp { transform: rotate(-1deg); }
 
 .hero-stamp:hover {
-  transform: rotate(0deg) scale(1.05);
+  transform: translate(-3px, -3px) rotate(-0.7deg) scale(1.03);
   z-index: 4;
+}
+
+.hero-stamp:hover::after {
+  opacity: 0.75;
 }
 
 
