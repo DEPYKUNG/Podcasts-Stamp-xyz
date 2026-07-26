@@ -85,3 +85,7 @@ test("Cover Flow styling preserves square art, perspective, touch gestures, and 
   assert.match(css,/\.cover-flow(?:__|-)[\s\S]{0,2400}aspect-ratio\s*:\s*1/);
   assert.match(css,/\.cover-flow(?:__|-)[\s\S]{0,2600}object-fit\s*:\s*contain/);
   assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.cover-flow(?:__|-)/);});
+test("Cover Flow background stays behind the interactive content",async()=>{const css=await readFile(new URL("../app/globals.css",import.meta.url),"utf8");
+  assert.match(css,/\.cover-flow__backdrop[\s\S]{0,500}z-index:\s*0/);
+  assert.match(css,/\.cover-flow__stage[\s\S]{0,500}z-index:\s*1/);
+  assert.match(css,/\.cover-flow__meta[\s\S]{0,500}z-index:\s*1/);});
