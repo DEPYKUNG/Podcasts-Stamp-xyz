@@ -10,13 +10,3 @@ export type Cover = {
   url: string;
   note: string;
 };
-
-export type PodcastRecord = {
-  id: string;
-  title: string;
-  author: string;
-  description: string;
-  category?: string | null;
-  url: string;
-  image: { url: string; width?: number | null; height?: number | null; format?: string | null };
-};

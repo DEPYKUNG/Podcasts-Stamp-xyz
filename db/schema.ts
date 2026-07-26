@@ -34,23 +34,4 @@ export const curations = sqliteTable("curations", {
   publishedAt: text("published_at"),
 });
 
-export const crawlRuns = sqliteTable("crawl_runs", {
-  id: text("id").primaryKey(),
-  type: text("type").notNull(),
-  status: text("status").notNull(),
-  cursor: text("cursor"),
-  requestCount: integer("request_count").notNull().default(0),
-  addedCount: integer("added_count").notNull().default(0),
-  updatedCount: integer("updated_count").notNull().default(0),
-  failedCount: integer("failed_count").notNull().default(0),
-  startedAt: text("started_at").notNull(),
-  finishedAt: text("finished_at"),
-  errorSummary: text("error_summary"),
-});
-
-export const ingestNonces = sqliteTable("ingest_nonces", {
-  bodyHash: text("body_hash").primaryKey(),
-  receivedAt: text("received_at").notNull(),
-});
-
 export const podcastTitleIndex = uniqueIndex("podcasts_id_title_idx").on(podcasts.id, podcasts.title);
