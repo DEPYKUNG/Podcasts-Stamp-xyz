@@ -1,14 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { seedCovers } from "../lib/covers";
 import { CATEGORIES, CATEGORY_LABELS } from "../lib/types";
 import type { Category, Cover } from "../lib/types";
+import CoverFlow from "./CoverFlow";
 
 type Filter = "全部" | Category;
+type ShuffleDirection = "initial" | "next";
 
 const filters: Filter[] = ["全部", ...CATEGORIES];
 const filterLabels: Record<Filter, string> = { 全部: "ALL", ...CATEGORY_LABELS };
+
+function shuffleCovers(items: Cover[]) {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+  }
+  return shuffled;
+}
 
 export default function Home() {
   const [covers, setCovers] = useState<Cover[]>(seedCovers);
@@ -21,6 +32,12 @@ export default function Home() {
   });
   const [selected, setSelected] = useState<Cover | null>(null);
   const [showCollected, setShowCollected] = useState(false);
+  const [randomMode, setRandomMode] = useState(false);
+  const [randomPool, setRandomPool] = useState<Cover[]>([]);
+  const [randomRemaining, setRandomRemaining] = useState<Cover[]>([]);
+  const [shuffleDirection, setShuffleDirection] = useState<ShuffleDirection>("initial");
+  const [shuffleKey, setShuffleKey] = useState(0);
+  const [flowOpen, setFlowOpen] = useState(false);
 
   useEffect(() => {
     fetch("/api/covers?limit=50")
@@ -32,14 +49,6 @@ export default function Home() {
         })));
       })
       .catch(() => undefined);
-  }, []);
-
-  useEffect(() => {
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelected(null);
-    };
-    window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
   }, []);
 
   const filtered = useMemo(() => {
@@ -61,10 +70,79 @@ export default function Home() {
     window.localStorage.setItem("cover-post-collected", JSON.stringify(next));
   };
 
-  const surpriseMe = () => {
-    const pool = filtered.length ? filtered : covers;
-    setSelected(pool[Math.floor(Math.random() * pool.length)]);
+  const closeDetail = useCallback(() => {
+    setSelected(null);
+    setRandomMode(false);
+    setRandomPool([]);
+    setRandomRemaining([]);
+    setShuffleDirection("initial");
+  }, []);
+
+  const openDetail = (cover: Cover) => {
+    setRandomMode(false);
+    setRandomPool([]);
+    setRandomRemaining([]);
+    setShuffleDirection("initial");
+    setSelected(cover);
   };
+
+  const openRandomDetail = () => {
+    if (!filtered.length) return;
+    const shuffled = shuffleCovers(filtered);
+    const [first, ...remaining] = shuffled;
+    setRandomMode(true);
+    setRandomPool([...filtered]);
+    setRandomRemaining(remaining);
+    setShuffleDirection("initial");
+    setShuffleKey((value) => value + 1);
+    setSelected(first);
+  };
+
+  const openCoverFlow = () => {
+    setSelected(null);
+    setRandomMode(false);
+    setRandomPool([]);
+    setRandomRemaining([]);
+    setFlowOpen(true);
+  };
+
+  const showNextRandom = useCallback(() => {
+    if (!randomMode || !selected || randomPool.length <= 1) return;
+
+    let queue = randomRemaining;
+    if (!queue.length) {
+      // Start a fresh round without immediately repeating the cover currently
+      // on screen. Every other cover appears once before this one can return.
+      queue = shuffleCovers(randomPool.filter((cover) => cover.id !== selected.id));
+    }
+
+    const [next, ...remaining] = queue;
+    setSelected(next);
+    setRandomRemaining(remaining);
+    setShuffleDirection("next");
+    setShuffleKey((value) => value + 1);
+  }, [randomMode, randomPool, randomRemaining, selected]);
+
+  useEffect(() => {
+    const handleDetailKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && selected) {
+        closeDetail();
+        return;
+      }
+
+      if (!randomMode || !selected || randomPool.length <= 1) return;
+      const target = event.target;
+      const isInteractiveTarget = target instanceof HTMLElement
+        && (target.isContentEditable || Boolean(target.closest("button, a, input, textarea, select")));
+      const isShuffleKey = event.key === "ArrowRight" || (event.key === " " && !isInteractiveTarget);
+      if (!isShuffleKey) return;
+
+      event.preventDefault();
+      showNextRandom();
+    };
+    window.addEventListener("keydown", handleDetailKeyDown);
+    return () => window.removeEventListener("keydown", handleDetailKeyDown);
+  }, [closeDetail, randomMode, randomPool.length, selected, showNextRandom]);
 
   const resultHint = showCollected
     ? "只看我的集邮册"
@@ -83,9 +161,19 @@ export default function Home() {
           <a href="#collection">全册</a>
           <a href="#about">关于</a>
         </nav>
-        <button className="outline-button" onClick={surpriseMe}>
-          随机抽一枚
-        </button>
+        <div className="header-actions">
+          <button className="outline-button flow-button" onClick={openCoverFlow} disabled={!covers.length}>
+            封面流
+          </button>
+          <button
+            className="outline-button"
+            onClick={openRandomDetail}
+            disabled={!filtered.length}
+            title={filtered.length ? "从当前结果中随机抽取一枚" : "当前筛选没有可抽取的封面"}
+          >
+            随机抽一枚
+          </button>
+        </div>
       </header>
 
       <section className="hero" id="top">
@@ -116,7 +204,7 @@ export default function Home() {
               <div className="album-slot" key={cover.id}>
                 <button
                   className="hero-stamp"
-                  onClick={() => setSelected(cover)}
+                  onClick={() => openDetail(cover)}
                   aria-label={`查看 ${cover.title}`}
                   style={{ "--accent": cover.accent } as React.CSSProperties}
                 >
@@ -196,7 +284,7 @@ export default function Home() {
                 </div>
                 <button
                   className="cover-button"
-                  onClick={() => setSelected(cover)}
+                  onClick={() => openDetail(cover)}
                   aria-label={`查看 ${cover.title} 封面详情`}
                 >
                   <span className="stamp-shadow">
@@ -281,10 +369,19 @@ export default function Home() {
         </button>
       </footer>
 
+      {flowOpen && (
+        <CoverFlow
+          covers={covers}
+          onClose={() => setFlowOpen(false)}
+          onOpenDetails={(cover) => setSelected(cover)}
+        />
+      )}
+
       {selected && (
-        <div className="modal-backdrop" role="presentation" onMouseDown={() => setSelected(null)}>
+        <div className="modal-backdrop" role="presentation" onMouseDown={closeDetail}>
           <section
-            className="cover-modal"
+            className={`cover-modal${randomMode ? ` random-mode shuffle-${shuffleDirection}` : ""}`}
+            data-shuffle-direction={randomMode ? shuffleDirection : undefined}
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
@@ -292,25 +389,52 @@ export default function Home() {
             style={{ "--accent": selected.accent } as React.CSSProperties}
           >
             <span className="modal-accent-bar" aria-hidden="true" />
-            <button className="modal-close" onClick={() => setSelected(null)} aria-label="关闭详情">
+            <button className="modal-close" onClick={closeDetail} aria-label="关闭详情">
               ×
             </button>
-            <div className="modal-art">
+            <div
+              key={`art-${selected.id}-${shuffleKey}`}
+              className={`modal-art${randomMode ? ` shuffle-content shuffle-${shuffleDirection}` : ""}`}
+            >
               <span className="stamp-perforation large">
                 <img src={selected.image} alt={`${selected.title}完整节目封面`} onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
               </span>
             </div>
             <div className="modal-copy">
-              <p className="eyebrow">{selected.issue} · {selected.year}</p>
-              <h2 id="modal-title">{selected.title}</h2>
-              <p className="modal-author">{selected.author}</p>
-              <p className="modal-note">{selected.note}</p>
-              <div className="modal-facts">
-                <span><i>设计语言</i><b>{selected.category}</b></span>
-                <span><i>主色</i><b><em className="swatch" aria-hidden="true" />{selected.accent.toUpperCase()}</b></span>
-                <span><i>收录于</i><b>VOL. 01</b></span>
+              <div
+                key={`copy-${selected.id}-${shuffleKey}`}
+                className={randomMode ? `shuffle-content shuffle-${shuffleDirection}` : undefined}
+                aria-live={randomMode ? "polite" : undefined}
+              >
+                <p className="eyebrow">{selected.issue} · {selected.year}</p>
+                <h2 id="modal-title">{selected.title}</h2>
+                <p className="modal-author">{selected.author}</p>
+                <p className="modal-note">{selected.note}</p>
+                <div className="modal-facts">
+                  <span><i>设计语言</i><b>{selected.category}</b></span>
+                  <span><i>主色</i><b><em className="swatch" aria-hidden="true" />{selected.accent.toUpperCase()}</b></span>
+                  <span><i>收录于</i><b>VOL. 01</b></span>
+                </div>
               </div>
               <div className="modal-actions">
+                {randomMode && (
+                  <>
+                    <button
+                      className="shuffle-button"
+                      onClick={showNextRandom}
+                      disabled={randomPool.length <= 1}
+                      aria-describedby={randomPool.length <= 1 ? "shuffle-hint" : undefined}
+                      aria-keyshortcuts="ArrowRight Space"
+                    >
+                      换一换 <span aria-hidden="true">↻</span>
+                    </button>
+                    {randomPool.length <= 1 && (
+                      <span className="shuffle-hint" id="shuffle-hint" role="status">
+                        当前只有这一枚
+                      </span>
+                    )}
+                  </>
+                )}
                 <button onClick={() => toggleCollect(selected.id)}>
                   {collected.includes(selected.id) ? "✓ 已贴进我的集邮册" : "＋ 贴进我的集邮册"}
                 </button>
