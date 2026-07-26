@@ -363,22 +363,32 @@ a {
 }
 
 .stamp-perforation {
+  --stamp-edge: 11px;
+  --stamp-edge-double: 22px;
   aspect-ratio: 1;
   background: var(--white);
   display: block;
   filter: drop-shadow(0 15px 12px rgba(56, 43, 23, 0.16));
-  padding: 11px;
+  padding: var(--stamp-edge);
   position: relative;
   -webkit-mask:
-    radial-gradient(circle 5px at 0 0, transparent 97%, #000) 0 0 / 12px 12px;
+    linear-gradient(#000 0 0) center / calc(100% - var(--stamp-edge-double)) calc(100% - var(--stamp-edge-double)) no-repeat,
+    radial-gradient(circle 5px at 50% 0, transparent 97%, #000) top / 12px 11px repeat-x,
+    radial-gradient(circle 5px at 50% 100%, transparent 97%, #000) bottom / 12px 11px repeat-x,
+    radial-gradient(circle 5px at 0 50%, transparent 97%, #000) left / 11px 12px repeat-y,
+    radial-gradient(circle 5px at 100% 50%, transparent 97%, #000) right / 11px 12px repeat-y;
   mask:
-    radial-gradient(circle 5px at 0 0, transparent 97%, #000) 0 0 / 12px 12px;
+    linear-gradient(#000 0 0) center / calc(100% - var(--stamp-edge-double)) calc(100% - var(--stamp-edge-double)) no-repeat,
+    radial-gradient(circle 5px at 50% 0, transparent 97%, #000) top / 12px 11px repeat-x,
+    radial-gradient(circle 5px at 50% 100%, transparent 97%, #000) bottom / 12px 11px repeat-x,
+    radial-gradient(circle 5px at 0 50%, transparent 97%, #000) left / 11px 12px repeat-y,
+    radial-gradient(circle 5px at 100% 50%, transparent 97%, #000) right / 11px 12px repeat-y;
 }
 
 .stamp-perforation::after {
   border: 1px solid rgba(20, 20, 18, 0.14);
   content: "";
-  inset: 11px;
+  inset: var(--stamp-edge);
   pointer-events: none;
   position: absolute;
 }
@@ -1109,11 +1119,8 @@ footer p {
   }
 
   .stamp-perforation {
-    padding: 8px;
-  }
-
-  .stamp-perforation::after {
-    inset: 8px;
+    --stamp-edge: 8px;
+    --stamp-edge-double: 16px;
   }
 
   .card-caption h3 {
