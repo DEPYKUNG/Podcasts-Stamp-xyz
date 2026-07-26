@@ -347,12 +347,12 @@ a {
 .album-slot:nth-child(3) .hero-stamp { transform: rotate(0.9deg); }
 .album-slot:nth-child(4) .hero-stamp { transform: rotate(-1deg); }
 
-.hero-stamp:hover {
+.album-slot .hero-stamp:hover {
   transform: translate(-3px, -3px) rotate(-0.7deg) scale(1.03);
   z-index: 4;
 }
 
-.hero-stamp:hover::after {
+.album-slot .hero-stamp:hover::after {
   opacity: 0.75;
 }
 
