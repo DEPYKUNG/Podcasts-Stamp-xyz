@@ -1,5 +1,8 @@
 import { env } from "cloudflare:workers";
 import { seedCovers } from "./covers";
+import { CATEGORIES } from "./types";
+
+const LEGACY_CATEGORIES = ["文化", "生活", "社会", "叙事"];
 
 export type RuntimeEnv = { DB?: D1Database; ADMIN_EMAIL?: string };
 
@@ -24,5 +27,25 @@ export async function ensureDatabase() {
       db.prepare(`INSERT INTO curations(podcast_id,is_published,issue,category,design_note,accent,sort_order,published_at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(podcast_id) DO NOTHING`).bind(cover.id,1,cover.issue,cover.category,cover.note,cover.accent,Number(cover.issue.slice(-3)),now),
     ]);
   }
+  await migrateLegacyCategories(db);
   return db;
+}
+
+// 分类从题材维度（文化/生活/社会/叙事）迁移到设计语言维度。
+// seed 的 12 条按新归类精确改写；其余仍持有旧值的记录兜底到第一类，待后台复核。
+export async function migrateLegacyCategories(db: D1Database) {
+  const placeholders = LEGACY_CATEGORIES.map(() => "?").join(",");
+  const stale = await db
+    .prepare(`SELECT COUNT(*) AS n FROM curations WHERE category IN (${placeholders})`)
+    .bind(...LEGACY_CATEGORIES)
+    .first<{ n: number }>();
+  if (!stale?.n) return;
+  await db.batch([
+    ...seedCovers.flatMap((cover) => [
+      db.prepare(`UPDATE curations SET category=? WHERE podcast_id=? AND category IN (${placeholders})`).bind(cover.category, cover.id, ...LEGACY_CATEGORIES),
+      db.prepare(`UPDATE podcasts SET category=? WHERE id=? AND category IN (${placeholders})`).bind(cover.category, cover.id, ...LEGACY_CATEGORIES),
+    ]),
+    db.prepare(`UPDATE curations SET category=? WHERE category IN (${placeholders})`).bind(CATEGORIES[0], ...LEGACY_CATEGORIES),
+    db.prepare(`UPDATE podcasts SET category=? WHERE category IN (${placeholders})`).bind(CATEGORIES[0], ...LEGACY_CATEGORIES),
+  ]);
 }

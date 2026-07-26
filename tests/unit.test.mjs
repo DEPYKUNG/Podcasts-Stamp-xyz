@@ -11,3 +11,24 @@ test("manual cover validation allows exact Xiaoyuzhou image hosts",async()=>{con
 test("admin saves curation edits without changing publish state",async()=>{const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");assert.match(dashboard,/published===undefined\?\{\}:\{isPublished:published\}/);assert.match(dashboard,/type="submit" disabled=\{saving\}>保存/);assert.match(dashboard,/publish-action|withdraw-action/);assert.match(route,/invalid_category/);assert.match(route,/invalid_sort_order/);});
 test("admin supports delete and three collection views",async()=>{const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");assert.match(dashboard,/List/);assert.match(dashboard,/Grid/);assert.match(dashboard,/Gallery/);assert.match(dashboard,/已发布/);assert.match(dashboard,/已撤下/);assert.match(dashboard,/永久删除/);assert.match(dashboard,/method:"DELETE"/);assert.match(route,/export async function DELETE/);assert.match(route,/DELETE FROM curations/);assert.match(route,/DELETE FROM podcast_images/);assert.match(route,/DELETE FROM podcasts/);});
 test("public copy accurately describes manual entry without fetching",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");const readme=await readFile(new URL("../README.md",import.meta.url),"utf8");assert.match(page,/本站不会抓取小宇宙节目页面/);assert.match(readme,/不请求小宇宙节目页、搜索接口或发现接口/);assert.doesNotMatch(readme,/每周尝试更新|Scheduled ingestion|INGEST_SECRET/);});
+test("categories describe design language and come from one shared source",async()=>{const types=await readFile(new URL("../lib/types.ts",import.meta.url),"utf8");const covers=await readFile(new URL("../lib/covers.ts",import.meta.url),"utf8");const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const createRoute=await readFile(new URL("../app/api/admin/podcasts/route.ts",import.meta.url),"utf8");const editRoute=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
+  assert.match(types,/export const CATEGORIES = \["字体为主", "图形符号", "插画手绘", "影像人像"\] as const/);
+  for(const source of [covers,page,dashboard,createRoute,editRoute]) assert.doesNotMatch(source,/"文化"|"生活"|"社会"|"叙事"/);
+  for(const route of [createRoute,editRoute]) assert.match(route,/isCategory\(body\.category\)/);
+  assert.match(dashboard,/CATEGORIES\.map/);
+  assert.match(page,/const filters: Filter\[\] = \["全部", \.\.\.CATEGORIES\]/);
+  assert.equal((covers.match(/"字体为主"/g)??[]).length,5);
+  assert.equal((covers.match(/"图形符号"/g)??[]).length,3);
+  assert.equal((covers.match(/"插画手绘"/g)??[]).length,3);
+  assert.equal((covers.match(/"影像人像"/g)??[]).length,1);});
+test("site is named consistently as 小宇宙集邮册",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");const layout=await readFile(new URL("../app/layout.tsx",import.meta.url),"utf8");
+  assert.match(layout,/title: "小宇宙集邮册｜/);
+  assert.match(page,/<span>小宇宙集邮册<\/span>/);
+  assert.match(page,/<b>小宇宙集邮册<\/b>/);
+  for(const source of [page,layout]) assert.doesNotMatch(source,/节目封面邮局|封面邮册|我的邮册|我的贴册|我的收藏|我的册子/);});
+test("legacy category values are migrated for existing D1 rows",async()=>{const db=await readFile(new URL("../lib/db.ts",import.meta.url),"utf8");const migration=await readFile(new URL("../drizzle/0002_stamp_design_categories.sql",import.meta.url),"utf8");
+  assert.match(db,/export async function migrateLegacyCategories/);
+  assert.match(db,/await migrateLegacyCategories\(db\)/);
+  assert.match(migration,/UPDATE curations SET category = '影像人像'/);
+  assert.match(migration,/WHERE category IN \('文化','生活','社会','叙事'\)/);});
+
