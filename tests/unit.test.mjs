@@ -33,3 +33,55 @@ test("legacy category values are migrated for existing D1 rows",async()=>{const 
   assert.match(db,/await migrateLegacyCategories\(db\)/);
   assert.match(migration,/UPDATE curations SET category = '影像人像'/);
   assert.match(migration,/WHERE category IN \('文化','生活','社会','叙事'\)/);});
+
+test("ordinary details and random browsing remain distinct experiences",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+  assert.match(page,/随机抽一枚/);
+  assert.match(page,/换一换/);
+  assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)/);
+  assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)[\s\S]{0,5000}换一换/);
+  assert.match(page,/(?:openDetail|openCover|selectCover)[\s\S]{0,300}(?:false|"detail"|'detail')/);
+  assert.match(page,/(?:surpriseMe|openRandom|startShuffle)[\s\S]{0,500}(?:true|"random"|'random')/);});
+
+test("random browsing uses a non-repeating round and handles one-item pools",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+  assert.match(page,/(?:shuffle|remaining|randomQueue|randomPool|seenRandom)/i);
+  assert.match(page,/(?:filter|includes|splice|shift)[\s\S]{0,400}(?:selected|\.id|current)/i);
+  assert.match(page,/(?:length\s*(?:===|<=)\s*1|length\s*>\s*1)/);
+  assert.match(page,/(?:disabled=\{[^}]*length|当前只有这一枚)/);
+  assert.match(page,/(?:filtered|currentPool)/);
+  assert.doesNotMatch(page,/const pool = filtered\.length \? filtered : covers/);});
+
+test("random detail supports shuffle keyboard controls while Escape closes",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+  assert.match(page,/event\.key\s*===?\s*["']Escape["']/);
+  assert.match(page,/event\.key\s*===?\s*["']ArrowRight["']/);
+  assert.match(page,/(?:event\.key|event\.code)\s*===?\s*["'](?: |Space)["']/);
+  assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)[\s\S]{0,500}(?:shuffle|nextRandom|changeRandom|换一换)/i);});
+
+test("Cover Flow is a separate ordered browsing entry and component",async()=>{const [page,flow]=await Promise.all([readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8")]);
+  assert.match(page,/import\s+CoverFlow\s+from\s+["']\.\/CoverFlow["']/);
+  assert.match(page,/封面流/);
+  assert.match(page,/<CoverFlow\b/);
+  assert.match(flow,/export default function CoverFlow|export function CoverFlow/);
+  assert.match(flow,/(?:covers|items|visibleCovers)\.map/);
+  assert.doesNotMatch(flow,/Math\.random/);
+  assert.match(flow,/(?:currentIndex|activeIndex|index)/);
+  assert.match(flow,/(?:offset|distance)[\s\S]{0,160}(?:<=\s*2|Math\.abs)/);});
+
+test("Cover Flow exposes dialog, progress, keyboard, pointer, and current-item semantics",async()=>{const flow=await readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8");
+  assert.match(flow,/role=["']dialog["']/);
+  assert.match(flow,/aria-modal=["']true["']|aria-modal=\{true\}/);
+  assert.match(flow,/aria-current/);
+  assert.match(flow,/aria-live/);
+  for(const key of ["ArrowLeft","ArrowRight","Enter","Escape"]) assert.match(flow,new RegExp(key));
+  for(const handler of ["onPointerDown","onPointerMove","onPointerUp"]) assert.match(flow,new RegExp(handler));
+  assert.match(flow,/(?:currentIndex|activeIndex|index)\s*\+\s*1/);
+  assert.match(flow,/(?:covers|items)\.length/);});
+
+test("Cover Flow styling preserves square art, perspective, touch gestures, and reduced motion",async()=>{const [flow,css]=await Promise.all([readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(flow,/cover-flow-/);
+  assert.match(css,/\.cover-flow(?:__|-)/);
+  assert.match(css,/perspective\s*:/);
+  assert.match(css,/transform-style\s*:\s*preserve-3d/);
+  assert.match(css,/touch-action\s*:\s*(?:pan-y|none)/);
+  assert.match(css,/\.cover-flow(?:__|-)[\s\S]{0,2400}aspect-ratio\s*:\s*1/);
+  assert.match(css,/\.cover-flow(?:__|-)[\s\S]{0,2600}object-fit\s*:\s*contain/);
+  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.cover-flow(?:__|-)/);});
