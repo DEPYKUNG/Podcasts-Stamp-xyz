@@ -11,7 +11,7 @@ const views: Array<{id:ViewMode;label:string;hint:string}> = [
 ];
 
 export default function AdminDashboard(){
-  const [data,setData]=useState<{candidates:Candidate[];runs:Candidate[]}>({candidates:[],runs:[]});
+  const [data,setData]=useState<{candidates:Candidate[]}>({candidates:[]});
   const [podcastUrl,setPodcastUrl]=useState("");
   const [imageUrl,setImageUrl]=useState("");
   const [imagePreviewFailed,setImagePreviewFailed]=useState(false);
@@ -80,6 +80,5 @@ export default function AdminDashboard(){
       </form>})}</div>
       {!visibleCandidates.length&&<div className="admin-empty"><b>这个状态下还没有封面</b><span>切换筛选条件继续查看。</span></div>}
     </section>
-    <details className="crawl-details"><summary>自动采集记录（辅助功能）</summary><div className="run-list">{data.runs.map(run=><div key={String(run.id)}><b>{String(run.status)}</b><span>{String(run.started_at)}</span><span>请求 {String(run.request_count)} · 新增 {String(run.added_count)} · 失败 {String(run.failed_count)}</span><small>{String(run.error_summary??"")}</small></div>)}</div></details>
   </main>;
 }
