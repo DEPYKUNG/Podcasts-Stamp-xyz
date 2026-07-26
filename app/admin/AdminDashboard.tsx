@@ -11,7 +11,7 @@ const views: Array<{id:ViewMode;label:string;hint:string}> = [
   {id:"gallery",label:"Gallery",hint:"画廊视图"},
 ];
 
-export default function AdminDashboard(){
+export default function AdminDashboard({viaCookie=false}:{viaCookie?:boolean}){
   const [data,setData]=useState<{candidates:Candidate[]}>({candidates:[]});
   const [podcastUrl,setPodcastUrl]=useState("");
   const [imageUrl,setImageUrl]=useState("");
@@ -55,7 +55,7 @@ export default function AdminDashboard(){
   };
 
   return <main className="admin-shell">
-    <header className="admin-header"><div><p className="eyebrow">PRIVATE DESK</p><h1>封面收录台</h1></div><a href="/signout-with-chatgpt?return_to=%2F">退出</a></header>
+    <header className="admin-header"><div><p className="eyebrow">PRIVATE DESK</p><h1>封面收录台</h1></div><a href="/admin/logout">{viaCookie?"退出（密钥登录）":"退出"}</a></header>
 
     <section className="admin-create">
       <div className="admin-create-heading"><div><p className="eyebrow">MANUAL ENTRY</p><h2>新建精选播客封面</h2></div><p>人工填写节目资料与封面链接。<br/>本站不会访问或抓取小宇宙节目页。</p></div>

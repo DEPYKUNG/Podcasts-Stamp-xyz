@@ -4,7 +4,7 @@ import { CATEGORIES } from "./types";
 
 const LEGACY_CATEGORIES = ["文化", "生活", "社会", "叙事"];
 
-export type RuntimeEnv = { DB?: D1Database; ADMIN_EMAIL?: string };
+export type RuntimeEnv = { DB?: D1Database; ADMIN_EMAIL?: string; ADMIN_TOKEN?: string };
 
 export function runtimeEnv(): RuntimeEnv { return env as unknown as RuntimeEnv; }
 export function database(): D1Database { const db = runtimeEnv().DB; if (!db) throw new Error("D1_UNAVAILABLE"); return db; }
