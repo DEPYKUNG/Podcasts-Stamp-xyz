@@ -1064,7 +1064,7 @@ footer p {
   inset: 0;
   overflow: hidden;
   position: fixed;
-  z-index: 60;
+  z-index: 0;
 }
 
 .cover-flow {
@@ -1215,7 +1215,7 @@ footer p {
 .cover-flow__meta .eyebrow { color: rgba(255,255,255,.55); margin-bottom: 9px; }
 .cover-flow__meta h2 { font-size: clamp(28px, 4vw, 48px); letter-spacing: -.045em; margin: 0; }
 .cover-flow__meta p { color: rgba(255,255,255,.62); font-size: 12px; margin: 7px 0 0; }
-.cover-flow__hint { color: rgba(255,255,255,.42); font-size: 9px; margin-top: 12px; }
+.cover-flow__hint { color: rgba(255,255,255,.42); font-size: 9px; margin-top: 12px; position: relative; z-index: 1; }
 
 @media (max-width: 760px) {
   .header-actions { gap: 4px; }
