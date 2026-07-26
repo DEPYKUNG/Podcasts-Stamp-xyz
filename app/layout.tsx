@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "节目封面邮局｜中文播客封面收藏",
-  description: "收集小宇宙里有设计感的节目封面，保持完整 1×1 方图，不裁切，只把好设计好好留下。",
+  title: "小宇宙集邮册｜中文播客封面收藏",
+  description:
+    "收录小宇宙上的播客好封面，像翻一本集邮册那样欣赏中文播客的视觉。",
   icons: {
     icon: "/favicon.png",
     shortcut: "/favicon.png",

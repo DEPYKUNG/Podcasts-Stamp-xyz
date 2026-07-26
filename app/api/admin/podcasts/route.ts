@@ -2,6 +2,7 @@ import { requireAdminApi } from "../../../../lib/auth";
 import { ensureDatabase } from "../../../../lib/db";
 import { verifyRemoteCoverUrl } from "../../../../lib/cover-url";
 import { extractPodcastId } from "../../../../lib/xiaoyuzhou";
+import { isCategory } from "../../../../lib/types";
 export async function POST(request: Request) {
   const auth=await requireAdminApi(); if(!auth.ok) return auth.response;
   const body=await request.json() as {
@@ -16,8 +17,7 @@ export async function POST(request: Request) {
   const imageCheck=await verifyRemoteCoverUrl(imageUrl);
   if(!imageCheck.valid) return Response.json({error:imageCheck.reason},{status:400});
   if(body.accent && !/^#[0-9a-f]{6}$/i.test(body.accent)) return Response.json({error:"invalid_accent"},{status:400});
-  const allowedCategories=new Set(["文化","生活","社会","叙事"]);
-  if(!body.category || !allowedCategories.has(body.category)) return Response.json({error:"invalid_category"},{status:400});
+  if(!isCategory(body.category)) return Response.json({error:"invalid_category"},{status:400});
   const title=body.title?.trim() ?? ""; const author=body.author?.trim() ?? ""; const description=body.description?.trim() ?? "";
   if(!title || title.length>160) return Response.json({error:"invalid_title"},{status:400});
   if(!author || author.length>160) return Response.json({error:"invalid_author"},{status:400});

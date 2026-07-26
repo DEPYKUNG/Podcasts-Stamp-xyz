@@ -1,8 +1,8 @@
-# 节目封面邮局 · Podcast Cover Post Office
+# 小宇宙集邮册 · XYZ Stamp Album
 
-一个由管理员人工精选小宇宙播客封面的轻量视觉索引。公开页提供搜索、分类、随机抽取、详情和本地收藏体验；管理员在私有后台人工填写节目资料与封面链接。
+一个由管理员人工精选小宇宙播客封面的轻量视觉索引，按设计语言（字体为主 / 图形符号 / 插画手绘 / 影像人像）归类。公开页提供搜索、筛选、随机抽取、详情和本地收藏体验；管理员在私有后台人工填写节目资料与封面链接。
 
-A human-curated visual index of Xiaoyuzhou podcast covers with search, category, random-pick, detail, and device-local bookmark interactions. Administrators manually enter podcast metadata and an external cover URL in the private desk.
+A human-curated visual index of Xiaoyuzhou podcast covers, grouped by design language, with search, filter, random-pick, detail, and device-local bookmark interactions. Administrators manually enter podcast metadata and an external cover URL in the private desk.
 
 ## 数据边界 · Data boundaries
 
@@ -48,7 +48,13 @@ npm test
 npm run lint
 ```
 
-本地未注入 ChatGPT 身份头时，公开页仍可使用；`/admin` 会进入登录流程。D1 不可用时，公开页自动回退到原 12 个种子精选，不会出现空邮册。
+本地未注入 ChatGPT 身份头时，公开页仍可使用；`/admin` 会进入登录流程。D1 不可用时，公开页自动回退到原 12 个种子精选，不会出现空册。
+
+## 分类迁移 · Category migration
+
+分类维度已从题材（文化 / 生活 / 社会 / 叙事）改为设计语言（字体为主 / 图形符号 / 插画手绘 / 影像人像）。取值统一定义在 `lib/types.ts` 的 `CATEGORIES`，公开页、后台下拉与两个写接口的校验都引用它。
+
+存量 D1 数据的迁移由 `lib/db.ts` 的 `migrateLegacyCategories()` 在 `ensureDatabase()` 中幂等执行：12 条种子按新归类精确改写，其余仍持旧值的记录兜底为「字体为主」，需在 `/admin` 逐条复核。`drizzle/0002_stamp_design_categories.sql` 是等价的手工 SQL，可直接对生产库执行。
 
 Without local ChatGPT identity headers, the public page still works and `/admin` enters sign-in. If D1 is unavailable, the public page falls back to the original twelve curated seeds instead of rendering an empty archive.
 
