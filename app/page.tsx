@@ -128,7 +128,7 @@ export default function Home() {
             ))}
           </div>
           <span className="postmark" aria-hidden="true">
-            made in shanaghai
+            made in shanghai
             <br />
             with ♥
           </span>
