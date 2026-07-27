@@ -34,6 +34,20 @@ The `/admin` page uses ChatGPT sign-in and a server-side exact match against `AD
 Sites 环境变量 / Sites environment variables:
 
 - `ADMIN_EMAIL`：唯一管理员 ChatGPT 邮箱。
+- `ADMIN_TOKEN`：管理员密钥，用于 ChatGPT 登录不可用的浏览器（如手机 Safari）。留空则该通道关闭。
+
+### 管理员的两条登录通道 · Two admin sign-in channels
+
+`/admin` 接受任一通道：
+
+1. **ChatGPT 登录** —— 由 Sites 托管层注入 `oai-authenticated-user-email`，服务端与 `ADMIN_EMAIL` 精确匹配。
+2. **密钥登录** —— 在 `/admin` 的密码表单中提交，校验通过后写入 httpOnly cookie（30 天）并返回后台；密钥不会进入网址或访问日志。
+
+通道 2 的存在是因为 `/signin-with-chatgpt` 由托管层处理，在拿不到 ChatGPT 会话的浏览器上会被直接丢回首页。
+
+cookie 中存放的是 `ADMIN_TOKEN` 的 SHA-256 指纹而非明文，比较使用定长算法。登录尝试通过 D1 按客户端摘要与全局双层限速，数据库不可用时密钥通道关闭。`ADMIN_TOKEN` 未设置时密钥通道整体关闭，已签发的 cookie 同时失效。`/admin/logout` 清除该 cookie。
+
+`ADMIN_TOKEN` 请使用足够长的随机串（如 `openssl rand -hex 24`），并且只通过私密渠道传输——任何持有它的人都能进入后台。
 
 ## 本地开发 · Local development
 

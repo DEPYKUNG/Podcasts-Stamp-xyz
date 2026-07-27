@@ -33,7 +33,25 @@ test("legacy category values are migrated for existing D1 rows",async()=>{const 
   assert.match(db,/await migrateLegacyCategories\(db\)/);
   assert.match(migration,/UPDATE curations SET category = '影像人像'/);
   assert.match(migration,/WHERE category IN \('文化','生活','社会','叙事'\)/);});
-
+test("admin token login is a second channel with hardened cookie flags",async()=>{const session=await readFile(new URL("../lib/admin-session.ts",import.meta.url),"utf8");const auth=await readFile(new URL("../lib/auth.ts",import.meta.url),"utf8");const login=await readFile(new URL("../app/admin/login/route.ts",import.meta.url),"utf8");const logout=await readFile(new URL("../app/admin/logout/route.ts",import.meta.url),"utf8");const page=await readFile(new URL("../app/admin/page.tsx",import.meta.url),"utf8");
+  // cookie 存指纹而非明文密钥，且带齐 HttpOnly / SameSite / Max-Age
+  assert.match(session,/crypto\.subtle\.digest\("SHA-256"/);
+  for(const flag of [/"HttpOnly"/,/"SameSite=Strict"/,/Max-Age=\$\{ADMIN_COOKIE_MAX_AGE\}/,/"Secure"/]) assert.match(session,flag);
+  // 密钥比较必须定长，不能用 === 提前返回
+  assert.match(session,/export function safeEqual/);
+  assert.match(session,/diff \|=/);
+  // 未配置 ADMIN_TOKEN 时密钥通道必须关闭，不能放行
+  assert.match(auth,/if \(!expectedToken\) return false/);
+  assert.match(login,/export async function POST/);
+  assert.doesNotMatch(login,/export async function GET|searchParams/);
+  // 两条通道并行：cookie 或 ChatGPT 邮箱任一通过
+  assert.match(auth,/if \(await hasAdminCookie\(\)\) return \{ ok: true as const/);
+  assert.match(auth,/allowed: viaCookie \|\| emailMatches/);
+  // 登出会清 cookie
+  assert.match(logout,/clearAdminCookie/);
+  assert.match(page,/href="\/admin\/logout"/);
+  // 不再无条件跳转 ChatGPT 登录（手机上会被丢回首页）
+  assert.doesNotMatch(page,/redirect\(chatGPTSignInPath/);});
 test("ordinary details and random browsing remain distinct experiences",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
   assert.match(page,/随机抽一枚/);
   assert.match(page,/换一换/);
