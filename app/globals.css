@@ -814,6 +814,15 @@ a {
   padding: 5px 0;
 }
 
+.empty-state button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.load-error > span {
+  color: var(--red);
+}
+
 .manifesto {
   align-items: center;
   background: var(--ink);

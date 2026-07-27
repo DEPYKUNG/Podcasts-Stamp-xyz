@@ -9,11 +9,11 @@ test("admin creates a curated podcast from manually entered fields",async()=>{co
 test("manual admin creation stores canonical podcast and cover URLs",async()=>{const route=await readFile(new URL("../app/api/admin/podcasts/route.ts",import.meta.url),"utf8");assert.match(route,/const url=`https:\/\/www\.xiaoyuzhoufm\.com\/podcast\/\$\{id\}`/);assert.match(route,/\.bind\(id,title,author,description,body\.category,url/);assert.match(route,/\.bind\(id,imageUrl,"admin_url"/);assert.match(route,/isPublished\?1:0/);});
 test("manual cover validation allows exact Xiaoyuzhou image hosts",async()=>{const source=await readFile(new URL("../lib/cover-url.ts",import.meta.url),"utf8");assert.match(source,/"image\.xyzcdn\.net"/);assert.match(source,/"static\.xiaoyuzhoufm\.com"/);assert.match(source,/"bts-image\.xyzcdn\.net"/);assert.match(source,/url\.protocol !== "https:"/);assert.match(source,/contentType\?\.startsWith\("image\/"\)/);assert.match(source,/MAX_IMAGE_URL_LENGTH/);});
 test("admin saves curation edits without changing publish state",async()=>{const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");assert.match(dashboard,/published===undefined\?\{\}:\{isPublished:published\}/);assert.match(dashboard,/type="submit" disabled=\{saving\}>保存/);assert.match(dashboard,/publish-action|withdraw-action/);assert.match(route,/invalid_category/);});
-test("public issue numbers are derived from the complete published album",async()=>{const publicRoute=await readFile(new URL("../app/api/covers/route.ts",import.meta.url),"utf8");const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");assert.match(publicRoute,/ROW_NUMBER\(\) OVER \(ORDER BY c\.published_at ASC, c\.sort_order ASC, p\.id ASC\)/);assert.match(publicRoute,/printf\('NO\. %03d', album_number\) AS issue/);assert.match(publicRoute,/FROM published \$\{where\}/);assert.doesNotMatch(dashboard,/name="issue"|name="sortOrder"|展示编号|<span>排序<\/span>/);});
+test("public issue numbers are derived from the complete published album",async()=>{const publicQuery=await readFile(new URL("../lib/public-cover-query.ts",import.meta.url),"utf8");const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");assert.match(publicQuery,/ROW_NUMBER\(\) OVER \(ORDER BY c\.published_at ASC, c\.sort_order ASC, p\.id ASC\)/);assert.match(publicQuery,/printf\('NO\. %03d', album_number\) AS issue/);assert.match(publicQuery,/FROM published \$\{where\}/);assert.doesNotMatch(dashboard,/name="issue"|name="sortOrder"|展示编号|<span>排序<\/span>/);});
 test("withdrawal clears publication time and republishing gets a new time",async()=>{const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");assert.match(route,/published\?\(current\?\.published_at\?\?now\):null/);assert.match(route,/published_at=excluded\.published_at/);});
 test("admin supports delete and three collection views",async()=>{const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");assert.match(dashboard,/List/);assert.match(dashboard,/Grid/);assert.match(dashboard,/Gallery/);assert.match(dashboard,/已发布/);assert.match(dashboard,/已撤下/);assert.match(dashboard,/永久删除/);assert.match(dashboard,/method:"DELETE"/);assert.match(route,/export async function DELETE/);assert.match(route,/DELETE FROM curations/);assert.match(route,/DELETE FROM podcast_images/);assert.match(route,/DELETE FROM podcasts/);});
-test("public copy accurately describes manual entry without fetching",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");const readme=await readFile(new URL("../README.md",import.meta.url),"utf8");assert.match(page,/本站不会抓取小宇宙节目页面/);assert.match(readme,/不请求小宇宙节目页、搜索接口或发现接口/);assert.doesNotMatch(readme,/每周尝试更新|Scheduled ingestion|INGEST_SECRET/);});
-test("categories describe design language and come from one shared source",async()=>{const types=await readFile(new URL("../lib/types.ts",import.meta.url),"utf8");const covers=await readFile(new URL("../lib/covers.ts",import.meta.url),"utf8");const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const createRoute=await readFile(new URL("../app/api/admin/podcasts/route.ts",import.meta.url),"utf8");const editRoute=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
+test("public copy accurately describes manual entry without fetching",async()=>{const page=await readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8");const readme=await readFile(new URL("../README.md",import.meta.url),"utf8");assert.match(page,/本站不会抓取小宇宙节目页面/);assert.match(readme,/不请求小宇宙节目页、搜索接口或发现接口/);assert.doesNotMatch(readme,/每周尝试更新|Scheduled ingestion|INGEST_SECRET/);});
+test("categories describe design language and come from one shared source",async()=>{const types=await readFile(new URL("../lib/types.ts",import.meta.url),"utf8");const covers=await readFile(new URL("../lib/covers.ts",import.meta.url),"utf8");const page=await readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8");const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const createRoute=await readFile(new URL("../app/api/admin/podcasts/route.ts",import.meta.url),"utf8");const editRoute=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
   assert.match(types,/export const CATEGORIES = \["字体为主", "图形符号", "插画手绘", "影像人像"\] as const/);
   for(const source of [covers,page,dashboard,createRoute,editRoute]) assert.doesNotMatch(source,/"文化"|"生活"|"社会"|"叙事"/);
   for(const route of [createRoute,editRoute]) assert.match(route,/isCategory\(body\.category\)/);
@@ -23,7 +23,7 @@ test("categories describe design language and come from one shared source",async
   assert.equal((covers.match(/"图形符号"/g)??[]).length,3);
   assert.equal((covers.match(/"插画手绘"/g)??[]).length,3);
   assert.equal((covers.match(/"影像人像"/g)??[]).length,1);});
-test("site is named consistently as 小宇宙集邮册",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");const layout=await readFile(new URL("../app/layout.tsx",import.meta.url),"utf8");
+test("site is named consistently as 小宇宙集邮册",async()=>{const page=await readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8");const layout=await readFile(new URL("../app/layout.tsx",import.meta.url),"utf8");
   assert.match(layout,/title: "小宇宙集邮册｜/);
   assert.match(page,/<span>小宇宙集邮册<\/span>/);
   assert.match(page,/<b>小宇宙集邮册<\/b>/);
@@ -52,7 +52,7 @@ test("admin token login is a second channel with hardened cookie flags",async()=
   assert.match(page,/href="\/admin\/logout"/);
   // 不再无条件跳转 ChatGPT 登录（手机上会被丢回首页）
   assert.doesNotMatch(page,/redirect\(chatGPTSignInPath/);});
-test("ordinary details and random browsing remain distinct experiences",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+test("ordinary details and random browsing remain distinct experiences",async()=>{const page=await readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8");
   assert.match(page,/随机抽一枚/);
   assert.match(page,/换一换/);
   assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)/);
@@ -60,7 +60,7 @@ test("ordinary details and random browsing remain distinct experiences",async()=
   assert.match(page,/(?:openDetail|openCover|selectCover)[\s\S]{0,300}(?:false|"detail"|'detail')/);
   assert.match(page,/(?:surpriseMe|openRandom|startShuffle)[\s\S]{0,500}(?:true|"random"|'random')/);});
 
-test("random browsing uses a non-repeating round and handles one-item pools",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+test("random browsing uses a non-repeating round and handles one-item pools",async()=>{const page=await readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8");
   assert.match(page,/(?:shuffle|remaining|randomQueue|randomPool|seenRandom)/i);
   assert.match(page,/(?:filter|includes|splice|shift)[\s\S]{0,400}(?:selected|\.id|current)/i);
   assert.match(page,/(?:length\s*(?:===|<=)\s*1|length\s*>\s*1)/);
@@ -68,13 +68,13 @@ test("random browsing uses a non-repeating round and handles one-item pools",asy
   assert.match(page,/(?:filtered|currentPool)/);
   assert.doesNotMatch(page,/const pool = filtered\.length \? filtered : covers/);});
 
-test("random detail supports shuffle keyboard controls while Escape closes",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+test("random detail supports shuffle keyboard controls while Escape closes",async()=>{const page=await readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8");
   assert.match(page,/event\.key\s*===?\s*["']Escape["']/);
   assert.match(page,/event\.key\s*===?\s*["']ArrowRight["']/);
   assert.match(page,/(?:event\.key|event\.code)\s*===?\s*["'](?: |Space)["']/);
   assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)[\s\S]{0,500}(?:shuffle|nextRandom|changeRandom|换一换)/i);});
 
-test("Cover Flow is a separate ordered browsing entry and component",async()=>{const [page,flow]=await Promise.all([readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8")]);
+test("Cover Flow is a separate ordered browsing entry and component",async()=>{const [page,flow]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8")]);
   assert.match(page,/import\s+CoverFlow\s+from\s+["']\.\/CoverFlow["']/);
   assert.match(page,/封面流/);
   assert.match(page,/<CoverFlow\b/);
@@ -108,14 +108,14 @@ test("Cover Flow background stays behind the interactive content",async()=>{cons
   assert.match(css,/\.cover-flow__stage[\s\S]{0,500}z-index:\s*1/);
   assert.match(css,/\.cover-flow__meta[\s\S]{0,500}z-index:\s*1/);});
 
-test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicRoute,page]=await Promise.all([
+test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),
   readFile(new URL("../drizzle/0004_featured_covers.sql",import.meta.url),"utf8"),
   readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8"),
   readFile(new URL("../app/api/admin/featured/route.ts",import.meta.url),"utf8"),
   readFile(new URL("../app/api/admin/candidates/route.ts",import.meta.url),"utf8"),
-  readFile(new URL("../app/api/covers/route.ts",import.meta.url),"utf8"),
-  readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),
+  readFile(new URL("../lib/public-cover-query.ts",import.meta.url),"utf8"),
+  readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),
 ]);
   for(const source of [db,migration]) assert.match(source,/featured_covers/);
   assert.match(migration,/CHECK\(slot BETWEEN 1 AND 4\)/);
@@ -126,10 +126,28 @@ test("featured covers are four ordered admin-managed slots",async()=>{const [db,
   assert.match(featuredRoute,/new Set\(ids\)\.size !== 4/);
   assert.match(featuredRoute,/is_published=1/);
   assert.match(candidates,/featured_slot/);
-  assert.match(publicRoute,/featuredItems/);
-  assert.match(publicRoute,/ORDER BY f\.slot/);
+  assert.match(publicQuery,/featuredItems/);
+  assert.match(publicQuery,/ORDER BY f\.slot/);
   assert.match(page,/data\.featuredItems\?\.length === 4/);
   assert.match(page,/featuredCovers\.map/);
+});
+
+test("homepage server rendering uses live public data without seed or initial API refresh",async()=>{const [serverPage,clientPage,route,publicQuery]=await Promise.all([
+  readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),
+  readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),
+  readFile(new URL("../app/api/covers/route.ts",import.meta.url),"utf8"),
+  readFile(new URL("../lib/public-cover-query.ts",import.meta.url),"utf8"),
+]);
+  assert.match(serverPage,/export const dynamic = "force-dynamic"/);
+  assert.match(serverPage,/readPublicCovers\(\)/);
+  assert.match(serverPage,/initialItems=\{initialItems\}/);
+  assert.doesNotMatch(serverPage,/seedCovers/);
+  assert.doesNotMatch(clientPage,/useEffect\(\(\) => \{\s*fetch\("\/api\/covers/);
+  assert.doesNotMatch(clientPage,/seedCovers/);
+  assert.match(clientPage,/内容暂时无法读取/);
+  assert.match(clientPage,/重新读取/);
+  assert.match(route,/readPublicCovers/);
+  assert.match(publicQuery,/WHERE c\.is_published = 1/);
 });
 
 test("featured covers cannot be withdrawn or deleted before replacement",async()=>{const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
