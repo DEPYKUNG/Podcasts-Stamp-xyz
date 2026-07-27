@@ -8,7 +8,9 @@ test("database migration removes obsolete ingestion tables",async()=>{const migr
 test("admin creates a curated podcast from manually entered fields",async()=>{const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const route=await readFile(new URL("../app/api/admin/podcasts/route.ts",import.meta.url),"utf8");assert.match(dashboard,/新建精选播客封面/);assert.match(dashboard,/节目简介/);assert.match(dashboard,/创建后立即发布/);assert.match(route,/action!=="create-manual"/);assert.doesNotMatch(route,/XiaoyuzhouClientSource/);assert.match(route,/"admin_url"/);assert.match(route,/INSERT INTO curations/);assert.match(route,/isPublished/);});
 test("manual admin creation stores canonical podcast and cover URLs",async()=>{const route=await readFile(new URL("../app/api/admin/podcasts/route.ts",import.meta.url),"utf8");assert.match(route,/const url=`https:\/\/www\.xiaoyuzhoufm\.com\/podcast\/\$\{id\}`/);assert.match(route,/\.bind\(id,title,author,description,body\.category,url/);assert.match(route,/\.bind\(id,imageUrl,"admin_url"/);assert.match(route,/isPublished\?1:0/);});
 test("manual cover validation allows exact Xiaoyuzhou image hosts",async()=>{const source=await readFile(new URL("../lib/cover-url.ts",import.meta.url),"utf8");assert.match(source,/"image\.xyzcdn\.net"/);assert.match(source,/"static\.xiaoyuzhoufm\.com"/);assert.match(source,/"bts-image\.xyzcdn\.net"/);assert.match(source,/url\.protocol !== "https:"/);assert.match(source,/contentType\?\.startsWith\("image\/"\)/);assert.match(source,/MAX_IMAGE_URL_LENGTH/);});
-test("admin saves curation edits without changing publish state",async()=>{const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");assert.match(dashboard,/published===undefined\?\{\}:\{isPublished:published\}/);assert.match(dashboard,/type="submit" disabled=\{saving\}>保存/);assert.match(dashboard,/publish-action|withdraw-action/);assert.match(route,/invalid_category/);assert.match(route,/invalid_sort_order/);});
+test("admin saves curation edits without changing publish state",async()=>{const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");assert.match(dashboard,/published===undefined\?\{\}:\{isPublished:published\}/);assert.match(dashboard,/type="submit" disabled=\{saving\}>保存/);assert.match(dashboard,/publish-action|withdraw-action/);assert.match(route,/invalid_category/);});
+test("public issue numbers are derived from the complete published album",async()=>{const publicRoute=await readFile(new URL("../app/api/covers/route.ts",import.meta.url),"utf8");const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");assert.match(publicRoute,/ROW_NUMBER\(\) OVER \(ORDER BY c\.published_at ASC, c\.sort_order ASC, p\.id ASC\)/);assert.match(publicRoute,/printf\('NO\. %03d', album_number\) AS issue/);assert.match(publicRoute,/FROM published \$\{where\}/);assert.doesNotMatch(dashboard,/name="issue"|name="sortOrder"|展示编号|<span>排序<\/span>/);});
+test("withdrawal clears publication time and republishing gets a new time",async()=>{const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");assert.match(route,/published\?\(current\?\.published_at\?\?now\):null/);assert.match(route,/published_at=excluded\.published_at/);});
 test("admin supports delete and three collection views",async()=>{const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");assert.match(dashboard,/List/);assert.match(dashboard,/Grid/);assert.match(dashboard,/Gallery/);assert.match(dashboard,/已发布/);assert.match(dashboard,/已撤下/);assert.match(dashboard,/永久删除/);assert.match(dashboard,/method:"DELETE"/);assert.match(route,/export async function DELETE/);assert.match(route,/DELETE FROM curations/);assert.match(route,/DELETE FROM podcast_images/);assert.match(route,/DELETE FROM podcasts/);});
 test("public copy accurately describes manual entry without fetching",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");const readme=await readFile(new URL("../README.md",import.meta.url),"utf8");assert.match(page,/本站不会抓取小宇宙节目页面/);assert.match(readme,/不请求小宇宙节目页、搜索接口或发现接口/);assert.doesNotMatch(readme,/每周尝试更新|Scheduled ingestion|INGEST_SECRET/);});
 test("categories describe design language and come from one shared source",async()=>{const types=await readFile(new URL("../lib/types.ts",import.meta.url),"utf8");const covers=await readFile(new URL("../lib/covers.ts",import.meta.url),"utf8");const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");const dashboard=await readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8");const createRoute=await readFile(new URL("../app/api/admin/podcasts/route.ts",import.meta.url),"utf8");const editRoute=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
@@ -50,3 +52,58 @@ test("admin token login is a second channel with hardened cookie flags",async()=
   assert.match(page,/href="\/admin\/logout"/);
   // 不再无条件跳转 ChatGPT 登录（手机上会被丢回首页）
   assert.doesNotMatch(page,/redirect\(chatGPTSignInPath/);});
+test("ordinary details and random browsing remain distinct experiences",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+  assert.match(page,/随机抽一枚/);
+  assert.match(page,/换一换/);
+  assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)/);
+  assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)[\s\S]{0,5000}换一换/);
+  assert.match(page,/(?:openDetail|openCover|selectCover)[\s\S]{0,300}(?:false|"detail"|'detail')/);
+  assert.match(page,/(?:surpriseMe|openRandom|startShuffle)[\s\S]{0,500}(?:true|"random"|'random')/);});
+
+test("random browsing uses a non-repeating round and handles one-item pools",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+  assert.match(page,/(?:shuffle|remaining|randomQueue|randomPool|seenRandom)/i);
+  assert.match(page,/(?:filter|includes|splice|shift)[\s\S]{0,400}(?:selected|\.id|current)/i);
+  assert.match(page,/(?:length\s*(?:===|<=)\s*1|length\s*>\s*1)/);
+  assert.match(page,/(?:disabled=\{[^}]*length|当前只有这一枚)/);
+  assert.match(page,/(?:filtered|currentPool)/);
+  assert.doesNotMatch(page,/const pool = filtered\.length \? filtered : covers/);});
+
+test("random detail supports shuffle keyboard controls while Escape closes",async()=>{const page=await readFile(new URL("../app/page.tsx",import.meta.url),"utf8");
+  assert.match(page,/event\.key\s*===?\s*["']Escape["']/);
+  assert.match(page,/event\.key\s*===?\s*["']ArrowRight["']/);
+  assert.match(page,/(?:event\.key|event\.code)\s*===?\s*["'](?: |Space)["']/);
+  assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)[\s\S]{0,500}(?:shuffle|nextRandom|changeRandom|换一换)/i);});
+
+test("Cover Flow is a separate ordered browsing entry and component",async()=>{const [page,flow]=await Promise.all([readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8")]);
+  assert.match(page,/import\s+CoverFlow\s+from\s+["']\.\/CoverFlow["']/);
+  assert.match(page,/封面流/);
+  assert.match(page,/<CoverFlow\b/);
+  assert.match(flow,/export default function CoverFlow|export function CoverFlow/);
+  assert.match(flow,/(?:covers|items|visibleCovers)\.map/);
+  assert.doesNotMatch(flow,/Math\.random/);
+  assert.match(flow,/(?:currentIndex|activeIndex|index)/);
+  assert.match(flow,/(?:offset|distance)[\s\S]{0,160}(?:<=\s*2|Math\.abs)/);});
+
+test("Cover Flow exposes dialog, progress, keyboard, pointer, and current-item semantics",async()=>{const flow=await readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8");
+  assert.match(flow,/role=["']dialog["']/);
+  assert.match(flow,/aria-modal=["']true["']|aria-modal=\{true\}/);
+  assert.match(flow,/aria-current/);
+  assert.match(flow,/aria-live/);
+  for(const key of ["ArrowLeft","ArrowRight","Enter","Escape"]) assert.match(flow,new RegExp(key));
+  for(const handler of ["onPointerDown","onPointerMove","onPointerUp"]) assert.match(flow,new RegExp(handler));
+  assert.match(flow,/(?:currentIndex|activeIndex|index)\s*\+\s*1/);
+  assert.match(flow,/(?:covers|items)\.length/);});
+
+test("Cover Flow styling preserves square art, perspective, touch gestures, and reduced motion",async()=>{const [flow,css]=await Promise.all([readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(flow,/cover-flow-/);
+  assert.match(css,/\.cover-flow(?:__|-)/);
+  assert.match(css,/perspective\s*:/);
+  assert.match(css,/transform-style\s*:\s*preserve-3d/);
+  assert.match(css,/touch-action\s*:\s*(?:pan-y|none)/);
+  assert.match(css,/\.cover-flow(?:__|-)[\s\S]{0,2400}aspect-ratio\s*:\s*1/);
+  assert.match(css,/\.cover-flow(?:__|-)[\s\S]{0,2600}object-fit\s*:\s*contain/);
+  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.cover-flow(?:__|-)/);});
+test("Cover Flow background stays behind the interactive content",async()=>{const css=await readFile(new URL("../app/globals.css",import.meta.url),"utf8");
+  assert.match(css,/\.cover-flow__backdrop[\s\S]{0,500}z-index:\s*0/);
+  assert.match(css,/\.cover-flow__stage[\s\S]{0,500}z-index:\s*1/);
+  assert.match(css,/\.cover-flow__meta[\s\S]{0,500}z-index:\s*1/);});
