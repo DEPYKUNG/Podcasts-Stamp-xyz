@@ -107,3 +107,33 @@ test("Cover Flow background stays behind the interactive content",async()=>{cons
   assert.match(css,/\.cover-flow__backdrop[\s\S]{0,500}z-index:\s*0/);
   assert.match(css,/\.cover-flow__stage[\s\S]{0,500}z-index:\s*1/);
   assert.match(css,/\.cover-flow__meta[\s\S]{0,500}z-index:\s*1/);});
+
+test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicRoute,page]=await Promise.all([
+  readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),
+  readFile(new URL("../drizzle/0004_featured_covers.sql",import.meta.url),"utf8"),
+  readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8"),
+  readFile(new URL("../app/api/admin/featured/route.ts",import.meta.url),"utf8"),
+  readFile(new URL("../app/api/admin/candidates/route.ts",import.meta.url),"utf8"),
+  readFile(new URL("../app/api/covers/route.ts",import.meta.url),"utf8"),
+  readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),
+]);
+  for(const source of [db,migration]) assert.match(source,/featured_covers/);
+  assert.match(migration,/CHECK\(slot BETWEEN 1 AND 4\)/);
+  assert.match(admin,/本期精选/);
+  assert.match(admin,/\[0,1,2,3\]\.map/);
+  assert.match(admin,/new Set\(featuredIds\)\.size!==4/);
+  assert.match(featuredRoute,/body\.ids\.length !== 4/);
+  assert.match(featuredRoute,/new Set\(ids\)\.size !== 4/);
+  assert.match(featuredRoute,/is_published=1/);
+  assert.match(candidates,/featured_slot/);
+  assert.match(publicRoute,/featuredItems/);
+  assert.match(publicRoute,/ORDER BY f\.slot/);
+  assert.match(page,/data\.featuredItems\?\.length === 4/);
+  assert.match(page,/featuredCovers\.map/);
+});
+
+test("featured covers cannot be withdrawn or deleted before replacement",async()=>{const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
+  assert.equal((route.match(/error:"featured_cover"/g)??[]).length,2);
+  assert.match(route,/body\.isPublished===false/);
+  assert.match(route,/DELETE FROM featured_covers|SELECT slot FROM featured_covers/);
+});

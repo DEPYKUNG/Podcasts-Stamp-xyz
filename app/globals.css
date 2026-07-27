@@ -67,6 +67,21 @@ img { color: transparent; }
 .admin-gate-hint { border-top:1px solid var(--line); color:var(--muted); font-size:12px; line-height:1.9; padding-top:18px; text-align:left; }
 .admin-gate-hint code { background:var(--white); border:1px solid var(--line); font-family:var(--font-mono),monospace; font-size:11px; padding:2px 5px; word-break:break-all; }
 
+.featured-desk { border-bottom:1px solid var(--line); padding:50px 0; }
+.featured-desk .admin-section-title { padding:0 0 22px; }
+.featured-desk .admin-section-title h2 { font-size:32px; letter-spacing:-.04em; margin:0; }
+.featured-desk .admin-section-title>p { color:var(--muted); font-size:12px; line-height:1.7; margin:0; }
+.featured-slots { display:grid; gap:14px; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.featured-slot { background:rgba(255,253,247,.58); border:1px solid var(--line); display:grid; gap:10px; padding:12px; position:relative; }
+.featured-slot-number { background:var(--ink); color:var(--paper); font-family:var(--font-mono); font-size:9px; left:18px; letter-spacing:.12em; padding:5px 7px; position:absolute; top:18px; z-index:1; }
+.featured-slot img,.featured-slot-empty { aspect-ratio:1; background:var(--paper-deep); display:block; object-fit:cover; width:100%; }
+.featured-slot-empty { align-items:center; color:var(--muted); display:flex; font-size:12px; justify-content:center; }
+.featured-slot select { background:var(--white); border:1px solid var(--line); color:var(--ink); min-height:40px; min-width:0; padding:8px 10px; width:100%; }
+.featured-actions { align-items:center; display:flex; justify-content:space-between; padding-top:16px; }
+.featured-actions span { color:var(--muted); font-size:11px; }
+.featured-actions button { background:var(--ink); border:0; color:var(--paper); cursor:pointer; min-height:42px; padding:0 20px; }
+.featured-actions button:disabled { cursor:not-allowed; opacity:.45; }
+
 .admin-create { border-bottom:1px solid var(--line); padding:50px 0; }
 .admin-create-heading { align-items:end; display:flex; justify-content:space-between; margin-bottom:24px; }
 .admin-create-heading h2 { font-size:32px; letter-spacing:-.04em; margin:0; }
@@ -94,8 +109,8 @@ img { color: transparent; }
 .create-actions button { min-height:44px; }
 
 @media (max-width: 1100px) { .view-gallery { grid-template-columns:repeat(3,minmax(0,1fr)); } .view-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
-@media (max-width: 900px) { .candidate-card { grid-template-columns:56px 1fr; }.candidate-cover img{width:56px}.candidate-fields,.candidate-actions { grid-column:1/-1; }.candidate-actions { grid-template-columns:repeat(3,1fr); }.admin-create-heading{align-items:flex-start;flex-direction:column;gap:12px}.create-editor{grid-template-columns:1fr}.create-cover{max-width:240px}.create-field-row{grid-template-columns:1fr 1fr}.view-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); }.admin-section-title { align-items:flex-start; flex-direction:column; gap:18px; } }
-@media (max-width: 560px) { .view-grid,.view-gallery { grid-template-columns:1fr; }.candidate-actions { grid-template-columns:1fr; }.candidate-heading { flex-direction:column; gap:5px; } }
+@media (max-width: 900px) { .candidate-card { grid-template-columns:56px 1fr; }.candidate-cover img{width:56px}.candidate-fields,.candidate-actions { grid-column:1/-1; }.candidate-actions { grid-template-columns:repeat(3,1fr); }.admin-create-heading{align-items:flex-start;flex-direction:column;gap:12px}.create-editor{grid-template-columns:1fr}.create-cover{max-width:240px}.create-field-row{grid-template-columns:1fr 1fr}.view-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); }.admin-section-title { align-items:flex-start; flex-direction:column; gap:18px; }.featured-slots{grid-template-columns:repeat(2,minmax(0,1fr));} }
+@media (max-width: 560px) { .view-grid,.view-gallery { grid-template-columns:1fr; }.candidate-actions { grid-template-columns:1fr; }.candidate-heading { flex-direction:column; gap:5px; }.featured-slots{grid-template-columns:1fr 1fr;gap:8px}.featured-slot{padding:8px}.featured-slot-number{left:13px;top:13px}.featured-actions{align-items:stretch;flex-direction:column;gap:12px}.featured-actions button{width:100%} }
 
 a {
   color: inherit;

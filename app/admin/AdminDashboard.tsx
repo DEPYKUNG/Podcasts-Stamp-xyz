@@ -13,6 +13,8 @@ const views: Array<{id:ViewMode;label:string;hint:string}> = [
 
 export default function AdminDashboard({viaCookie=false}:{viaCookie?:boolean}){
   const [data,setData]=useState<{candidates:Candidate[]}>({candidates:[]});
+  const [featuredIds,setFeaturedIds]=useState<string[]>([]);
+  const [featuredSaving,setFeaturedSaving]=useState(false);
   const [podcastUrl,setPodcastUrl]=useState("");
   const [imageUrl,setImageUrl]=useState("");
   const [imagePreviewFailed,setImagePreviewFailed]=useState(false);
@@ -22,12 +24,16 @@ export default function AdminDashboard({viaCookie=false}:{viaCookie?:boolean}){
   const [view,setView]=useState<ViewMode>(()=>{if(typeof window!=="undefined"){const saved=window.localStorage.getItem("cover-desk-view") as ViewMode|null;if(saved&&views.some(item=>item.id===saved))return saved;}return "list";});
   const [statusFilter,setStatusFilter]=useState<"all"|"published"|"withdrawn">("all");
 
-  const refresh=()=>fetch("/api/admin/candidates").then(r=>r.json()).then(setData).catch(()=>setMessage("后台数据暂时无法读取。"));
+  const refresh=()=>fetch("/api/admin/candidates").then(r=>r.json()).then((next:{candidates?:Candidate[]})=>{const candidates=next.candidates??[];setData({candidates});setFeaturedIds(candidates.filter(row=>Number(row.featured_slot)>0).sort((a,b)=>Number(a.featured_slot)-Number(b.featured_slot)).map(row=>String(row.id)));}).catch(()=>setMessage("后台数据暂时无法读取。"));
   useEffect(refresh,[]);
   const changeView=(next:ViewMode)=>{setView(next);window.localStorage.setItem("cover-desk-view",next);};
 
   const counts=useMemo(()=>({published:data.candidates.filter(row=>Boolean(row.is_published)).length,withdrawn:data.candidates.filter(row=>!Boolean(row.is_published)).length}),[data.candidates]);
   const visibleCandidates=useMemo(()=>data.candidates.filter(row=>statusFilter==="all"||(statusFilter==="published"?Boolean(row.is_published):!Boolean(row.is_published))),[data.candidates,statusFilter]);
+  const publishedCandidates=useMemo(()=>data.candidates.filter(row=>Boolean(row.is_published)).sort((a,b)=>String(a.title).localeCompare(String(b.title),"zh-Hans")),[data.candidates]);
+
+  const changeFeatured=(slot:number,id:string)=>{setFeaturedIds(current=>{const next=[...current];const duplicate=next.indexOf(id);if(duplicate>=0&&duplicate!==slot)[next[slot],next[duplicate]]=[next[duplicate],next[slot]];else next[slot]=id;return next;});};
+  const saveFeatured=async()=>{if(featuredIds.length!==4||new Set(featuredIds).size!==4)return;setFeaturedSaving(true);setMessage("正在更新本期精选…");const r=await fetch("/api/admin/featured",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({ids:featuredIds})});setFeaturedSaving(false);setMessage(r.ok?"本期精选已更新。":"更新失败，请确认四个版位都选择了已发布节目。");if(r.ok)refresh();};
 
   const createPodcast=async(e:React.FormEvent<HTMLFormElement>)=>{
     e.preventDefault();setBusy(true);setMessage("正在验证封面并创建精选…");
@@ -43,15 +49,15 @@ export default function AdminDashboard({viaCookie=false}:{viaCookie?:boolean}){
     const fd=new FormData(form);setSavingId(id);setMessage("正在保存精选…");
     const payload={category:fd.get("category"),designNote:fd.get("designNote"),accent:fd.get("accent"),...(published===undefined?{}:{isPublished:published})};
     const r=await fetch(`/api/admin/curations/${id}`,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)});
-    setSavingId(null);setMessage(r.ok?(published===undefined?"精选内容已保存。":published?"精选已发布。":"精选已撤下。"):"保存失败，请检查填写内容后重试。");if(r.ok)refresh();
+    const json=await r.json().catch(()=>({}));setSavingId(null);setMessage(r.ok?(published===undefined?"精选内容已保存。":published?"精选已发布。":"精选已撤下。"):json.error==="featured_cover"?"请先从「本期精选」中替换这张封面，再撤下。":"保存失败，请检查填写内容后重试。");if(r.ok)refresh();
   };
 
   const remove=async(row:Candidate)=>{
     const id=String(row.id);const title=String(row.title);
     if(!window.confirm(`确定永久删除「${title}」吗？\n\n封面、精选信息和首页展示都会被删除，此操作无法撤销。`))return;
     setSavingId(id);setMessage(`正在删除「${title}」…`);
-    const r=await fetch(`/api/admin/curations/${id}`,{method:"DELETE"});setSavingId(null);
-    setMessage(r.ok?`已删除「${title}」。`:"删除失败，请稍后重试。");if(r.ok)refresh();
+    const r=await fetch(`/api/admin/curations/${id}`,{method:"DELETE"});const json=await r.json().catch(()=>({}));setSavingId(null);
+    setMessage(r.ok?`已删除「${title}」。`:json.error==="featured_cover"?"请先从「本期精选」中替换这张封面，再删除。":"删除失败，请稍后重试。");if(r.ok)refresh();
   };
 
   return <main className="admin-shell">
@@ -67,6 +73,12 @@ export default function AdminDashboard({viaCookie=false}:{viaCookie?:boolean}){
         </div>
       </form>
       <p className="admin-message" aria-live="polite">{message}</p>
+    </section>
+
+    <section className="featured-desk">
+      <div className="admin-section-title"><div><p className="eyebrow">FEATURED FOUR</p><h2>本期精选</h2></div><p>四个版位对应首页从左到右的展示顺序。<br/>选择重复节目时会自动交换位置。</p></div>
+      <div className="featured-slots">{[0,1,2,3].map(slot=>{const selected=publishedCandidates.find(row=>String(row.id)===featuredIds[slot]);return <label className="featured-slot" key={slot}><span className="featured-slot-number">{String(slot+1).padStart(2,"0")}</span>{selected?<img src={String(selected.image_url??"")} alt=""/>:<div className="featured-slot-empty">待选择</div>}<select value={featuredIds[slot]??""} onChange={event=>changeFeatured(slot,event.target.value)} aria-label={`本期精选第 ${slot+1} 位`}><option value="" disabled>选择已发布节目</option>{publishedCandidates.map(row=><option key={String(row.id)} value={String(row.id)}>{String(row.title)}</option>)}</select></label>})}</div>
+      <div className="featured-actions"><span>首页固定展示 4 枚，不随全册排序变化。</span><button onClick={saveFeatured} disabled={featuredSaving||featuredIds.length!==4||new Set(featuredIds).size!==4}>{featuredSaving?"正在保存…":"保存本期精选"}</button></div>
     </section>
 
     <section className="collection-desk">

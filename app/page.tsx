@@ -25,6 +25,7 @@ function shuffleCovers(items: Cover[]) {
 
 export default function Home() {
   const [covers, setCovers] = useState<Cover[]>(seedCovers);
+  const [featuredCovers, setFeaturedCovers] = useState<Cover[]>(seedCovers.slice(0, 4));
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Filter>("全部");
   const [sortMode, setSortMode] = useState<SortMode>("collected");
@@ -45,11 +46,14 @@ export default function Home() {
   useEffect(() => {
     fetch("/api/covers?limit=50")
       .then((response) => response.ok ? response.json() : Promise.reject())
-      .then((data: { items?: Cover[] }) => {
-        if (data.items?.length) setCovers(data.items.map((item) => ({
+      .then((data: { items?: Cover[]; featuredItems?: Cover[] }) => {
+        if (data.items?.length) {
+          setCovers(data.items.map((item) => ({
           ...item,
           year: seedCovers.find((seed) => seed.id === item.id)?.year ?? item.year,
-        })));
+          })));
+          if (data.featuredItems?.length === 4) setFeaturedCovers(data.featuredItems);
+        }
       })
       .catch(() => undefined);
   }, []);
@@ -198,7 +202,7 @@ export default function Home() {
             <b>VOL. 01</b>
           </div>
           <div className="album-page">
-            {covers.slice(0, 4).map((cover) => (
+            {featuredCovers.map((cover) => (
               <div className="album-slot" key={cover.id}>
                 <button
                   className="hero-stamp"
