@@ -17,10 +17,10 @@ export async function tokenFingerprint(token: string): Promise<string> {
 
 // 定长比较，避免用 === 时的提前返回泄露匹配前缀长度。
 export function safeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let index = 0; index < a.length; index += 1) {
-    diff |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  const length = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let index = 0; index < length; index += 1) {
+    diff |= (a.charCodeAt(index) || 0) ^ (b.charCodeAt(index) || 0);
   }
   return diff === 0;
 }
@@ -30,7 +30,7 @@ export function buildAdminCookie(fingerprint: string, secure: boolean): string {
     `${ADMIN_COOKIE}=${fingerprint}`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
+    "SameSite=Strict",
     `Max-Age=${ADMIN_COOKIE_MAX_AGE}`,
   ];
   if (secure) parts.push("Secure");
@@ -38,11 +38,16 @@ export function buildAdminCookie(fingerprint: string, secure: boolean): string {
 }
 
 export function clearAdminCookie(secure: boolean): string {
-  const parts = [`${ADMIN_COOKIE}=`, "Path=/", "HttpOnly", "SameSite=Lax", "Max-Age=0"];
+  const parts = [`${ADMIN_COOKIE}=`, "Path=/", "HttpOnly", "SameSite=Strict", "Max-Age=0"];
   if (secure) parts.push("Secure");
   return parts.join("; ");
 }
 
 export function isSecureRequest(request: Request): boolean {
   return new URL(request.url).protocol === "https:";
+}
+
+export async function clientFingerprint(request: Request, secret: string): Promise<string> {
+  const address = request.headers.get("cf-connecting-ip")?.trim() || "unknown";
+  return tokenFingerprint(`client:${secret}:${address}`);
 }

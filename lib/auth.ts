@@ -5,7 +5,7 @@ import { ADMIN_COOKIE, safeEqual, tokenFingerprint } from "./admin-session";
 
 // 管理员身份有两条独立通道：
 // 1. ChatGPT 登录 —— 平台注入 oai-authenticated-user-email，与 ADMIN_EMAIL 精确匹配
-// 2. 密钥 cookie —— 访问 /admin/login?key=<ADMIN_TOKEN> 后写入，供拿不到上述请求头的浏览器使用
+// 2. 密钥 cookie —— 在 /admin 提交 POST 表单后写入，供拿不到上述请求头的浏览器使用
 // 任一通道通过即视为管理员。两者都没配置时后台不可用。
 
 export async function hasAdminCookie(): Promise<boolean> {

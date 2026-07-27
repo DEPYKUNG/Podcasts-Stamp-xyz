@@ -25,18 +25,20 @@ export default async function AdminPage() {
     <main className="admin-gate">
       <h1>{auth.user ? "无权访问" : "需要登录"}</h1>
       {auth.user ? (
-        <p>当前 ChatGPT 邮箱不在管理员白名单中。可以换账号登录，或用密钥链接进入。</p>
+        <p>当前 ChatGPT 邮箱不在管理员白名单中。可以换账号登录，或使用管理员密钥。</p>
       ) : (
-        <p>在电脑上用 ChatGPT 登录，或在手机上用带密钥的链接进入。</p>
+        <p>在电脑上用 ChatGPT 登录，或在手机上使用管理员密钥。</p>
       )}
       <div className="admin-gate-actions">
         <a href={chatGPTSignInPath("/admin")}>用 ChatGPT 登录</a>
         {auth.user && <a href="/admin/logout">退出当前账号</a>}
       </div>
-      <p className="admin-gate-hint">
-        密钥登录：访问 <code>/admin/login?key=你的 ADMIN_TOKEN</code>，
-        成功后会写入一个有效期 30 天的 cookie，之后直接打开 <code>/admin</code> 即可。
-      </p>
+      <form className="admin-token-form" action="/admin/login" method="post">
+        <label htmlFor="admin-key">管理员密钥</label>
+        <input id="admin-key" name="key" type="password" autoComplete="current-password" required />
+        <button type="submit">用密钥登录</button>
+      </form>
+      <p className="admin-gate-hint">密钥通过加密连接提交，不会写入网址；登录状态有效期为 30 天。</p>
     </main>
   );
 }
