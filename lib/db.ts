@@ -16,6 +16,7 @@ const statements = [
   `CREATE INDEX IF NOT EXISTS curations_published_sort_idx ON curations(is_published, sort_order)`,
   `CREATE TABLE IF NOT EXISTS admin_login_attempts (scope TEXT NOT NULL,window_start INTEGER NOT NULL,attempt_count INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(scope,window_start))`,
   `CREATE INDEX IF NOT EXISTS admin_login_attempts_window_idx ON admin_login_attempts(window_start)`,
+  `CREATE TABLE IF NOT EXISTS featured_covers (slot INTEGER PRIMARY KEY CHECK(slot BETWEEN 1 AND 4),podcast_id TEXT NOT NULL UNIQUE)`,
 ];
 
 export async function ensureDatabase() {
@@ -30,7 +31,17 @@ export async function ensureDatabase() {
     ]);
   }
   await migrateLegacyCategories(db);
+  await seedFeaturedCovers(db);
   return db;
+}
+
+async function seedFeaturedCovers(db: D1Database) {
+  const count = await db.prepare(`SELECT COUNT(*) AS n FROM featured_covers`).first<{ n: number }>();
+  if (count?.n) return;
+  const published = await db.prepare(`SELECT podcast_id FROM curations WHERE is_published=1 ORDER BY published_at ASC,sort_order ASC,podcast_id ASC LIMIT 4`).all<{ podcast_id: string }>();
+  if (published.results?.length) {
+    await db.batch(published.results.map((row, index) => db.prepare(`INSERT OR IGNORE INTO featured_covers(slot,podcast_id) VALUES(?,?)`).bind(index + 1, row.podcast_id)));
+  }
 }
 
 // 分类从题材维度（文化/生活/社会/叙事）迁移到设计语言维度。
