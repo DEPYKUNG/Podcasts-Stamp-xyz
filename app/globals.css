@@ -907,11 +907,29 @@ footer p {
   margin: 5px 0 0;
 }
 
-.footer-note {
+.footer-note,
+.footer-contributor span {
   font-family: var(--font-mono), monospace;
   font-size: 9px;
   letter-spacing: 0.08em;
   margin: 0;
+}
+
+.footer-contributor {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.footer-contributor span {
+  color: var(--muted);
+}
+
+.footer-contributor a {
+  border-bottom: 1px solid var(--line);
+  font-size: 11px;
+  padding-bottom: 3px;
 }
 
 .back-top {
@@ -1562,6 +1580,10 @@ footer p {
     display: none;
   }
 
+  .footer-contributor {
+    grid-column: 2;
+  }
+
   .back-top {
     grid-column: 2;
     justify-self: start;
@@ -1626,26 +1648,6 @@ footer p {
 }
 
 /* Public homepage depth system: restrained paper layers, never decorative 3D. */
-main > .site-header {
-  background: color-mix(in srgb, var(--paper) 94%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--line) 72%, transparent);
-}
-
-main > .site-header nav,
-main > .site-header .outline-button:not(.flow-button) {
-  color: var(--home-ink-middle);
-}
-
-main > .site-header nav a {
-  align-items: center;
-  display: inline-flex;
-  min-height: 44px;
-}
-
-main > .site-header .outline-button {
-  min-height: 44px;
-}
-
 .hero {
   overflow: visible;
   position: relative;
@@ -1674,14 +1676,6 @@ main > .site-header .outline-button {
 
 .hero h1 {
   color: var(--home-ink-front);
-  font-optical-sizing: auto;
-  letter-spacing: -0.055em;
-  line-height: 1.22;
-  text-wrap: balance;
-}
-
-.hero h1 span {
-  background-size: 100% 1px;
 }
 
 .hero-intro {
@@ -1927,22 +1921,9 @@ main > footer .footer-note {
     --home-section-space: 4.5rem;
   }
 
-  .site-header .wordmark > span:last-child {
-    font-size: 13px;
-  }
-
-  .site-header .header-actions .outline-button {
-    min-height: 44px;
-  }
-
   .hero-copy {
     padding-bottom: 4.75rem;
     padding-top: 4.75rem;
-  }
-
-  .hero h1 {
-    letter-spacing: -0.04em;
-    line-height: 1.32;
   }
 
   .hero-intro {

@@ -40,7 +40,7 @@ export default function HomeClient({
   const [retrying, setRetrying] = useState(false);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Filter>("全部");
-  const [sortMode, setSortMode] = useState<SortMode>("collected");
+  const [sortMode, setSortMode] = useState<SortMode>("latest");
   const [collected, setCollected] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
     try { return JSON.parse(window.localStorage.getItem("cover-post-collected") ?? "[]"); }
@@ -404,7 +404,16 @@ export default function HomeClient({
           <b>小宇宙集邮册</b>
           <p>一份关于中文播客封面的民间观察</p>
         </div>
-        <p className="footer-note">MADE FOR THE LOVE OF PODCAST COVERS</p>
+        <div className="footer-contributor">
+          <span>CONTRIBUTOR</span>
+          <a
+            href="https://github.com/DEPYKUNG/Podcasts-Stamp-xyz/graphs/contributors"
+            target="_blank"
+            rel="noreferrer"
+          >
+            DEPYKUNG ↗
+          </a>
+        </div>
         <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           从头回看 ↑
         </button>
