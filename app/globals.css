@@ -480,6 +480,65 @@ a {
   padding: 90px 4vw 120px;
 }
 
+.album-view-switch {
+  border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0 auto 74px;
+  max-width: 1380px;
+}
+
+.album-view-switch button {
+  align-items: center;
+  background: rgba(255, 253, 247, 0.28);
+  border: 0;
+  cursor: pointer;
+  display: grid;
+  gap: 18px;
+  grid-template-columns: auto 1fr auto;
+  min-height: 76px;
+  padding: 0 22px;
+  text-align: left;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.album-view-switch button + button {
+  border-left: 1px solid var(--line);
+}
+
+.album-view-switch button:hover,
+.album-view-switch button.active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.album-view-switch span,
+.album-view-switch i {
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  font-style: normal;
+  letter-spacing: .1em;
+}
+
+.album-view-switch span {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.album-view-switch b {
+  font-size: 17px;
+  letter-spacing: .03em;
+}
+
+.album-view-switch i {
+  color: var(--muted);
+}
+
+.album-view-switch button.active i,
+.album-view-switch button:hover i {
+  color: rgba(242, 239, 230, .62);
+}
+
 .section-heading {
   align-items: end;
   display: flex;
@@ -614,6 +673,436 @@ a {
   margin: 20px auto 38px;
   max-width: 1380px;
   text-transform: uppercase;
+}
+
+.postcard-section-heading {
+  margin-bottom: 38px;
+}
+
+.postcard-demo {
+  margin: 0 auto;
+  max-width: 1380px;
+}
+
+.postcard-demo-note {
+  align-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  display: grid;
+  gap: 22px;
+  grid-template-columns: auto 1fr;
+  min-height: 54px;
+  padding: 10px 18px;
+}
+
+.postcard-demo-note > span {
+  color: #d46c5d;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.postcard-demo-note p {
+  color: #bcb9af;
+  font-size: 11px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.postcard-demo-note b {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.postcard-filter-bar {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(260px, 1fr) auto minmax(160px, 1fr);
+  min-height: 76px;
+}
+
+.postcard-search {
+  min-width: 0;
+}
+
+.postcard-result-line {
+  margin-bottom: 32px;
+}
+
+.postcard-grid {
+  display: grid;
+  gap: 54px 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.postcard-card {
+  min-width: 0;
+}
+
+.postcard-face {
+  background:
+    linear-gradient(rgba(47, 66, 88, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(47, 66, 88, .025) 1px, transparent 1px),
+    #fffdf5;
+  background-size: 18px 18px;
+  border: 1px solid #b9b3a5;
+  box-shadow: 8px 9px 0 color-mix(in srgb, var(--accent) 82%, transparent);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  min-height: 340px;
+  overflow: hidden;
+  padding: 26px 30px 28px;
+  position: relative;
+  text-align: left;
+  transition: box-shadow 220ms ease, transform 220ms cubic-bezier(.2,.8,.2,1);
+  width: 100%;
+}
+
+.postcard-face::before {
+  border: 1px solid color-mix(in srgb, var(--accent) 64%, #7c786f);
+  content: "";
+  inset: 8px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.postcard-face:hover {
+  box-shadow: 13px 14px 0 color-mix(in srgb, var(--accent) 82%, transparent);
+  transform: translate(-5px, -5px) rotate(-.25deg);
+}
+
+.postcard-topline {
+  align-items: center;
+  display: flex;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  justify-content: space-between;
+  letter-spacing: .12em;
+  position: relative;
+  z-index: 1;
+}
+
+.postcard-topline b {
+  color: var(--accent);
+}
+
+.postcard-topline i {
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, #777);
+  color: var(--accent);
+  font-style: normal;
+  padding: 5px 7px;
+}
+
+.postcard-face blockquote {
+  font-size: clamp(24px, 2.35vw, 37px);
+  font-weight: 600;
+  letter-spacing: -.04em;
+  line-height: 1.55;
+  margin: auto 0;
+  padding: 40px 7% 42px 2%;
+  position: relative;
+  z-index: 1;
+}
+
+.postcard-source {
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 14px;
+  position: relative;
+  width: calc(100% - 92px);
+  z-index: 1;
+}
+
+.postcard-source b {
+  font-size: 13px;
+}
+
+.postcard-source span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.postcard-postmark {
+  align-items: center;
+  border: 2px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  border-radius: 50%;
+  bottom: 19px;
+  color: color-mix(in srgb, var(--accent) 78%, transparent);
+  display: flex;
+  font-family: var(--font-mono), monospace;
+  font-size: 8px;
+  height: 62px;
+  justify-content: center;
+  letter-spacing: .08em;
+  line-height: 1.45;
+  position: absolute;
+  right: 22px;
+  text-align: center;
+  transform: rotate(-11deg);
+  width: 62px;
+  z-index: 2;
+}
+
+.postcard-postmark::after {
+  border-bottom: 1px solid currentColor;
+  border-top: 1px solid currentColor;
+  content: "";
+  height: 5px;
+  position: absolute;
+  right: 49px;
+  top: 25px;
+  width: 58px;
+}
+
+.postcard-caption {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 17px;
+}
+
+.postcard-caption > span {
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: .08em;
+}
+
+.postcard-caption button {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 5px 0;
+}
+
+.postcard-caption button.collected {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.postcard-credit {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 28px;
+  grid-template-columns: auto auto 1fr;
+  margin-top: 86px;
+  padding: 28px 0;
+}
+
+.postcard-credit span {
+  color: var(--red);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: .12em;
+}
+
+.postcard-credit b {
+  font-size: 34px;
+  letter-spacing: -.04em;
+}
+
+.postcard-credit p {
+  color: var(--muted);
+  font-size: 12px;
+  justify-self: end;
+  line-height: 1.8;
+  margin: 0;
+  max-width: 480px;
+}
+
+.postcard-modal {
+  background: #d8d0bf;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .38);
+  max-height: calc(100vh - 48px);
+  max-width: 1040px;
+  overflow: auto;
+  padding: 68px 60px 34px;
+  position: relative;
+  width: 100%;
+}
+
+.postcard-flip {
+  aspect-ratio: 1.62;
+  perspective: 1400px;
+  width: 100%;
+}
+
+.postcard-flip-inner {
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(.22, 1, .36, 1);
+  width: 100%;
+}
+
+.postcard-flip.is-flipped .postcard-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.postcard-modal-side {
+  backface-visibility: hidden;
+  background:
+    linear-gradient(rgba(47, 66, 88, .035) 1px, transparent 1px),
+    #fffdf5;
+  background-size: 18px 18px;
+  border: 1px solid #aaa394;
+  box-shadow: 10px 12px 0 color-mix(in srgb, var(--accent) 80%, transparent);
+  inset: 0;
+  padding: clamp(30px, 5vw, 58px);
+  position: absolute;
+}
+
+.postcard-modal-front {
+  display: flex;
+  flex-direction: column;
+}
+
+.postcard-modal-front::before,
+.postcard-modal-back::before {
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, #777);
+  content: "";
+  inset: 10px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.postcard-modal-front blockquote {
+  font-size: clamp(34px, 4.2vw, 58px);
+  font-weight: 600;
+  letter-spacing: -.055em;
+  line-height: 1.48;
+  margin: auto;
+  max-width: 12em;
+  position: relative;
+  z-index: 1;
+}
+
+.postcard-postmark.large {
+  bottom: 36px;
+  height: 86px;
+  right: 40px;
+  width: 86px;
+}
+
+.postcard-postmark.large::after {
+  right: 72px;
+  top: 37px;
+  width: 90px;
+}
+
+.postcard-modal-back {
+  display: grid;
+  gap: 7%;
+  grid-template-columns: 1fr 1fr;
+  transform: rotateY(180deg);
+}
+
+.postcard-address,
+.postcard-message {
+  align-self: center;
+  position: relative;
+  z-index: 1;
+}
+
+.postcard-address {
+  border-right: 1px solid var(--line);
+  padding-right: 14%;
+}
+
+.postcard-address .eyebrow {
+  margin-bottom: 13px;
+}
+
+.postcard-address h3 {
+  font-size: clamp(34px, 4vw, 54px);
+  letter-spacing: -.055em;
+  margin: 0 0 12px;
+}
+
+.postcard-address > p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 0 0 28px;
+}
+
+.postcard-address > b {
+  color: var(--accent);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: .08em;
+}
+
+.postcard-message p {
+  font-size: 15px;
+  line-height: 1.9;
+  margin: 0 0 46px;
+}
+
+.postcard-message span {
+  color: var(--muted);
+  display: block;
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: .12em;
+  margin-bottom: 7px;
+}
+
+.postcard-message b {
+  color: var(--accent);
+  font-size: 28px;
+}
+
+.postcard-modal-actions {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  padding-top: 28px;
+}
+
+.postcard-modal-actions button,
+.postcard-modal-actions a {
+  border: 1px solid var(--ink);
+  cursor: pointer;
+  font-size: 11px;
+  padding: 12px 14px;
+}
+
+.postcard-modal-actions button:first-child {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.postcard-modal-actions button.is-collected {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.postcard-modal-actions > span {
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 8px;
+  margin-left: auto;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
 }
 
 .sort-control {
@@ -1434,6 +1923,25 @@ footer p {
     padding: 70px 20px 80px;
   }
 
+  .album-view-switch {
+    margin-bottom: 54px;
+  }
+
+  .album-view-switch button {
+    gap: 8px;
+    grid-template-columns: auto 1fr;
+    min-height: 68px;
+    padding: 0 12px;
+  }
+
+  .album-view-switch i {
+    display: none;
+  }
+
+  .album-view-switch b {
+    font-size: 14px;
+  }
+
   .section-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -1446,6 +1954,106 @@ footer p {
     flex-wrap: wrap;
     gap: 4px;
     padding: 12px 0;
+  }
+
+  .postcard-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 12px 0;
+  }
+
+  .postcard-search {
+    border-bottom: 1px solid var(--line);
+    flex: 1 0 100%;
+  }
+
+  .postcard-demo-note {
+    align-items: flex-start;
+    gap: 7px;
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+
+  .postcard-grid {
+    gap: 46px;
+    grid-template-columns: 1fr;
+  }
+
+  .postcard-face {
+    min-height: 290px;
+    padding: 22px;
+  }
+
+  .postcard-face blockquote {
+    font-size: clamp(23px, 7vw, 30px);
+  }
+
+  .postcard-credit {
+    align-items: start;
+    gap: 8px;
+    grid-template-columns: 1fr;
+    margin-top: 68px;
+  }
+
+  .postcard-credit p {
+    justify-self: start;
+    margin-top: 12px;
+  }
+
+  .postcard-modal {
+    max-height: calc(100vh - 24px);
+    padding: 58px 18px 24px;
+  }
+
+  .postcard-flip {
+    aspect-ratio: auto;
+    height: min(58vh, 500px);
+  }
+
+  .postcard-modal-side {
+    padding: 34px 27px;
+  }
+
+  .postcard-modal-front blockquote {
+    font-size: clamp(28px, 8vw, 39px);
+  }
+
+  .postcard-modal-back {
+    align-content: center;
+    display: grid;
+    gap: 28px;
+    grid-template-columns: 1fr;
+  }
+
+  .postcard-address {
+    border-bottom: 1px solid var(--line);
+    border-right: 0;
+    padding-bottom: 24px;
+    padding-right: 0;
+  }
+
+  .postcard-address h3 {
+    font-size: 34px;
+  }
+
+  .postcard-address > p:not(.eyebrow) {
+    margin-bottom: 13px;
+  }
+
+  .postcard-message p {
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  .postcard-modal-actions {
+    align-items: stretch;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .postcard-modal-actions > span {
+    display: none;
   }
 
   .search {
@@ -1586,5 +2194,9 @@ footer p {
 
   .cover-flow__backdrop {
     background: #10110f;
+  }
+
+  .postcard-flip-inner {
+    transition: none;
   }
 }

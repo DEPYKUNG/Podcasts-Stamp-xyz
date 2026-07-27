@@ -5,11 +5,13 @@ import { seedCovers } from "../lib/covers";
 import { CATEGORIES, CATEGORY_LABELS } from "../lib/types";
 import type { Category, Cover } from "../lib/types";
 import CoverFlow from "./CoverFlow";
+import QuotePostcards from "./QuotePostcards";
 import { SORT_LABELS, sortCovers } from "../lib/cover-sort";
 import type { SortMode } from "../lib/cover-sort";
 
 type Filter = "全部" | Category;
 type ShuffleDirection = "initial" | "next";
+type AlbumView = "covers" | "postcards";
 
 const filters: Filter[] = ["全部", ...CATEGORIES];
 const filterLabels: Record<Filter, string> = { 全部: "ALL", ...CATEGORY_LABELS };
@@ -24,6 +26,7 @@ function shuffleCovers(items: Cover[]) {
 }
 
 export default function Home() {
+  const [albumView, setAlbumView] = useState<AlbumView>("covers");
   const [covers, setCovers] = useState<Cover[]>(seedCovers);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Filter>("全部");
@@ -222,6 +225,31 @@ export default function Home() {
       </section>
 
       <section className="collection" id="collection">
+        <div className="album-view-switch" role="tablist" aria-label="选择集邮册内容">
+          <button
+            role="tab"
+            aria-selected={albumView === "covers"}
+            className={albumView === "covers" ? "active" : ""}
+            onClick={() => setAlbumView("covers")}
+          >
+            <span>01</span>
+            <b>封面邮票</b>
+            <i>{covers.length} 枚</i>
+          </button>
+          <button
+            role="tab"
+            aria-selected={albumView === "postcards"}
+            className={albumView === "postcards" ? "active" : ""}
+            onClick={() => setAlbumView("postcards")}
+          >
+            <span>02</span>
+            <b>内容明信片</b>
+            <i>DEMO</i>
+          </button>
+        </div>
+
+        {albumView === "covers" ? (
+          <>
         <div className="section-heading">
           <div>
             <p className="eyebrow">THE ALBUM</p>
@@ -337,6 +365,23 @@ export default function Home() {
               清空筛选
             </button>
           </div>
+        )}
+          </>
+        ) : (
+          <>
+            <div className="section-heading postcard-section-heading">
+              <div>
+                <p className="eyebrow">WORDS WORTH KEEPING</p>
+                <h2>内容明信片</h2>
+              </div>
+              <p>
+                一段声音结束后，有些话还会继续跟着你。
+                <br />
+                把它收成一张明信片，记住出处，也记住是谁发现了它。
+              </p>
+            </div>
+            <QuotePostcards />
+          </>
         )}
       </section>
 
