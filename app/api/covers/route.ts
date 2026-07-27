@@ -29,6 +29,19 @@ export async function GET(request: Request) {
     ORDER BY album_number
     LIMIT ? OFFSET ?`).bind(...binds,limit,offset).all<Record<string, unknown>>();
     const items = (result.results ?? []).map((row) => ({ ...row, year: seedYearById[String(row.id)] ?? new Date(String(row.published_at ?? new Date().toISOString())).getUTCFullYear() }));
-    return Response.json({ items, limit, offset });
+    const featuredResult = await db.prepare(`WITH published AS (
+      SELECT p.id,p.title,p.author,p.url,c.category,c.design_note AS note,c.accent,c.published_at,i.url AS image,
+        ROW_NUMBER() OVER (ORDER BY c.published_at ASC,c.sort_order ASC,p.id ASC) AS album_number
+      FROM curations c
+      JOIN podcasts p ON p.id=c.podcast_id
+      JOIN podcast_images i ON i.podcast_id=p.id
+      WHERE c.is_published=1
+    )
+    SELECT p.id,p.title,p.author,p.url,p.category,p.note,p.accent,p.published_at,p.image,
+      printf('NO. %03d',p.album_number) AS issue
+    FROM featured_covers f JOIN published p ON p.id=f.podcast_id
+    ORDER BY f.slot`).all<Record<string, unknown>>();
+    const featuredItems = (featuredResult.results ?? []).map((row) => ({ ...row, year: seedYearById[String(row.id)] ?? new Date(String(row.published_at ?? new Date().toISOString())).getUTCFullYear() }));
+    return Response.json({ items, featuredItems, limit, offset });
   } catch (error) { return Response.json({ error: error instanceof Error ? error.message : "covers_failed" }, { status: 503 }); }
 }
