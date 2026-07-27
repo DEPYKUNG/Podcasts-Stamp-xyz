@@ -5,6 +5,8 @@ import { seedCovers } from "../lib/covers";
 import { CATEGORIES, CATEGORY_LABELS } from "../lib/types";
 import type { Category, Cover } from "../lib/types";
 import CoverFlow from "./CoverFlow";
+import { SORT_LABELS, sortCovers } from "../lib/cover-sort";
+import type { SortMode } from "../lib/cover-sort";
 
 type Filter = "全部" | Category;
 type ShuffleDirection = "initial" | "next";
@@ -25,6 +27,7 @@ export default function Home() {
   const [covers, setCovers] = useState<Cover[]>(seedCovers);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Filter>("全部");
+  const [sortMode, setSortMode] = useState<SortMode>("collected");
   const [collected, setCollected] = useState<string[]>(() => {
     if (typeof window === "undefined") return [];
     try { return JSON.parse(window.localStorage.getItem("cover-post-collected") ?? "[]"); }
@@ -52,7 +55,7 @@ export default function Home() {
   }, []);
 
   const filtered = useMemo(() => {
-    return covers.filter((cover) => {
+    const matches = covers.filter((cover) => {
       const matchesCategory = category === "全部" || cover.category === category;
       const matchesQuery = `${cover.title}${cover.author}${cover.note}`
         .toLowerCase()
@@ -60,7 +63,8 @@ export default function Home() {
       const matchesCollected = !showCollected || collected.includes(cover.id);
       return matchesCategory && matchesQuery && matchesCollected;
     });
-  }, [category, collected, covers, query, showCollected]);
+    return sortCovers(matches, sortMode);
+  }, [category, collected, covers, query, showCollected, sortMode]);
 
   const toggleCollect = (id: string) => {
     const next = collected.includes(id)
@@ -143,12 +147,6 @@ export default function Home() {
     window.addEventListener("keydown", handleDetailKeyDown);
     return () => window.removeEventListener("keydown", handleDetailKeyDown);
   }, [closeDetail, randomMode, randomPool.length, selected, showNextRandom]);
-
-  const resultHint = showCollected
-    ? "只看我的集邮册"
-    : category === "全部"
-      ? "按收录顺序排列"
-      : `设计语言 · ${category}`;
 
   return (
     <main>
@@ -271,7 +269,13 @@ export default function Home() {
 
         <div className="result-line">
           <span>找到 {filtered.length} 枚</span>
-          <span>{resultHint}</span>
+          <label className="sort-control">
+            <span>排序方式</span>
+            <select value={sortMode} onChange={(event) => setSortMode(event.target.value as SortMode)} aria-label="排序方式">
+              {Object.entries(SORT_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+            <i aria-hidden="true">⌄</i>
+          </label>
         </div>
 
         {filtered.length ? (
