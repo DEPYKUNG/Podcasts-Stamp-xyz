@@ -24,4 +24,5 @@ export type Cover = {
   year: number;
   url: string;
   note: string;
+  published_at?: string;
 };

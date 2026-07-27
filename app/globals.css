@@ -616,6 +616,39 @@ a {
   text-transform: uppercase;
 }
 
+.sort-control {
+  align-items: center;
+  display: inline-flex;
+  gap: 9px;
+  justify-self: end;
+  position: relative;
+}
+
+.sort-control > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.sort-control select {
+  appearance: none;
+  background: var(--white);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 12px;
+  min-width: 118px;
+  padding: 9px 30px 9px 11px;
+}
+
+.sort-control i {
+  color: var(--muted);
+  font-size: 16px;
+  font-style: normal;
+  pointer-events: none;
+  position: absolute;
+  right: 10px;
+}
+
 .cover-grid {
   display: grid;
   gap: 70px 34px;
@@ -1323,6 +1356,11 @@ footer p {
     grid-row: 1;
   }
 
+  .sort-control {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
   .manifesto {
     gap: 4vw;
     padding-left: 5vw;
@@ -1430,6 +1468,15 @@ footer p {
   .saved-filter {
     margin-left: auto;
     order: 3;
+  }
+
+  .sort-control {
+    order: 3;
+    width: 100%;
+  }
+
+  .sort-control select {
+    flex: 1;
   }
 
   .result-line span:last-child {
