@@ -348,7 +348,10 @@ export default function HomeClient({
                         : `把 ${cover.title} 贴进我的集邮册`
                     }
                   >
-                    {collected.includes(cover.id) ? "✓" : "+"}
+                    <span
+                      className={collected.includes(cover.id) ? "collect-symbol is-check" : "collect-symbol is-plus"}
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
               </article>

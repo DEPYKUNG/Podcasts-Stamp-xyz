@@ -1866,6 +1866,45 @@ footer p {
   color: var(--home-ink-back);
 }
 
+.collect-symbol {
+  display: block;
+  height: 18px;
+  position: relative;
+  width: 18px;
+}
+
+.collect-symbol::before,
+.collect-symbol::after {
+  background: currentColor;
+  border-radius: 0;
+  content: "";
+  height: 1.5px;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform-origin: center;
+}
+
+.collect-symbol.is-plus::before {
+  transform: translate(-50%, -50%);
+  width: 12px;
+}
+
+.collect-symbol.is-plus::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+  width: 12px;
+}
+
+.collect-symbol.is-check::before {
+  transform: translate(-8px, 1px) rotate(45deg);
+  width: 6px;
+}
+
+.collect-symbol.is-check::after {
+  transform: translate(-4px, -1px) rotate(-45deg);
+  width: 13px;
+}
+
 .cover-card:hover .collect-button,
 .collect-button:focus-visible,
 .collect-button.collected {
