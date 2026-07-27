@@ -1776,34 +1776,6 @@ main > .site-header .outline-button {
   max-width: 22rem;
 }
 
-.filter-bar {
-  background: color-mix(in srgb, var(--home-paper-surface) 72%, transparent);
-  border: 1px solid color-mix(in srgb, var(--line) 82%, transparent);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.62) inset, 0 8px 24px rgba(48, 37, 23, 0.045);
-  min-height: 82px;
-  padding: 0 clamp(0.85rem, 1.7vw, 1.5rem);
-}
-
-.search {
-  color: var(--home-ink-front);
-  min-height: 52px;
-}
-
-.search input {
-  font-size: 15px;
-  min-height: 52px;
-}
-
-.search:focus-within {
-  box-shadow: 0 2px 0 var(--red);
-}
-
-.category-list button,
-.saved-filter {
-  color: var(--home-ink-middle);
-  min-height: 44px;
-}
-
 .category-list button:focus-visible,
 .saved-filter:focus-visible,
 .sort-control select:focus-visible,
@@ -1948,10 +1920,6 @@ main > footer .footer-note {
     margin-left: -1.25rem;
     padding-left: calc(5% + 1.25rem);
   }
-
-  .filter-bar {
-    padding: 14px 18px;
-  }
 }
 
 @media (max-width: 760px) {
@@ -1999,19 +1967,6 @@ main > footer .footer-note {
 
   .section-heading > p {
     max-width: 31rem;
-  }
-
-  .filter-bar {
-    border-left: 0;
-    border-right: 0;
-    margin-left: -20px;
-    margin-right: -20px;
-    padding: 14px 20px;
-  }
-
-  .category-list button,
-  .saved-filter {
-    min-height: 44px;
   }
 
   .cover-grid {
