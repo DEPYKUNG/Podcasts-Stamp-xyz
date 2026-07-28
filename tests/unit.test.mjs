@@ -155,3 +155,21 @@ test("featured covers cannot be withdrawn or deleted before replacement",async()
   assert.match(route,/body\.isPublished===false/);
   assert.match(route,/DELETE FROM featured_covers|SELECT slot FROM featured_covers/);
 });
+
+test("quote postcard demo is clearly separated from real podcast quotes",async()=>{const [cards,component]=await Promise.all([readFile(new URL("../lib/quote-cards.ts",import.meta.url),"utf8"),readFile(new URL("../app/QuotePostcards.tsx",import.meta.url),"utf8")]);
+  assert.equal((cards.match(/id: "quote-demo-/g)??[]).length,6);
+  assert.match(cards,/并非节目原话/);
+  assert.match(component,/所有摘录均非节目原话/);
+  assert.match(component,/Concept credit · Kaia/);
+  assert.doesNotMatch(cards,/fetch\s*\(/);});
+
+test("quote postcards support filtering, local collection, details, and flipping",async()=>{const [page,component,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/QuotePostcards.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/内容明信片/);
+  assert.match(page,/<QuotePostcards \/>/);
+  assert.match(component,/QUOTE_TOPICS/);
+  assert.match(component,/localStorage\.setItem\("quote-postcard-collected"/);
+  assert.match(component,/翻到背面看出处/);
+  assert.match(component,/event\.key === "Escape"/);
+  assert.match(component,/event\.key\.toLowerCase\(\) === "f"/);
+  assert.match(css,/\.postcard-flip\.is-flipped[\s\S]{0,120}rotateY\(180deg\)/);
+  assert.match(css,/@media \(prefers-reduced-motion: reduce\)[\s\S]*\.postcard-flip-inner/);});
