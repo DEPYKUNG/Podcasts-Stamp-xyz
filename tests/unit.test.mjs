@@ -120,6 +120,7 @@ test("footer lists three linked contributors with avatar placeholders",async()=>
   assert.match(page,/href="https:\/\/weibo\.com\/u\/6196101244"[\s\S]{0,100}>千寻<\/a>/);
   assert.match(page,/href="#"[\s\S]{0,160}>Kaia<\/a>/);
   assert.equal((page.match(/className="contributor-avatar"/g) ?? []).length,3);
+  assert.match(css,/\.contributor-person a[\s\S]{0,240}justify-self:\s*start[\s\S]{0,240}width:\s*max-content/);
   assert.match(css,/\.contributor-avatar[\s\S]{0,320}border-radius:\s*50%/);});
 
 test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([

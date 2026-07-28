@@ -941,7 +941,9 @@ footer p {
 .contributor-person a {
   border-bottom: 1px solid var(--line);
   font-size: 11px;
+  justify-self: start;
   padding-bottom: 3px;
+  width: max-content;
 }
 
 .contributor-person a:focus-visible {
