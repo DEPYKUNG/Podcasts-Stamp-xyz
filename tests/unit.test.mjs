@@ -122,6 +122,17 @@ test("footer lists three linked contributors with avatar placeholders",async()=>
   assert.equal((page.match(/className="contributor-avatar"/g) ?? []).length,3);
   assert.match(css,/\.contributor-person a[\s\S]{0,240}justify-self:\s*start[\s\S]{0,240}width:\s*max-content/);
   assert.match(css,/\.contributor-avatar[\s\S]{0,320}border-radius:\s*50%/);});
+test("orbital back cover renders one star per published cover",async()=>{const [page,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/className="orbit-coda"/);
+  assert.match(page,/covers\.map\(\(cover, index\)/);
+  assert.match(page,/index % 3 === orbitIndex/);
+  assert.match(page,/orbitStarStyle\(index, covers\.length\)/);
+  assert.match(page,/Math\.cos\(angle\) \* 48/);
+  assert.match(page,/\["outer", "middle", "inner"\]\.map/);
+  assert.match(css,/\.orbit-coda[\s\S]{0,600}min-height:\s*clamp\(380px, 52vh, 560px\)/);
+  assert.match(css,/\.orbit-system[\s\S]{0,260}bottom:\s*clamp\(-160px, -8vw, -110px\)/);
+  assert.match(css,/\.orbit-star[\s\S]{0,800}transform:\s*translate\(-50%, -50%\)/);
+  assert.doesNotMatch(page,/滑到册尾|宇宙仍在运行|CURATED BY PEOPLE/);});
 
 test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),

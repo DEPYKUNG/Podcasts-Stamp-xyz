@@ -27,6 +27,14 @@ function shuffleCovers(items: Cover[]) {
   return shuffled;
 }
 
+function orbitStarStyle(index: number, total: number): React.CSSProperties {
+  const angle = (index / Math.max(total, 1)) * Math.PI * 2 - Math.PI / 2;
+  return {
+    left: `${50 + Math.cos(angle) * 48}%`,
+    top: `${50 + Math.sin(angle) * 48}%`,
+  };
+}
+
 export default function HomeClient({
   initialItems,
   initialFeaturedItems,
@@ -428,6 +436,22 @@ export default function HomeClient({
           从头回看 ↑
         </button>
       </footer>
+
+      <section className="orbit-coda" id="orbit-coda" aria-label="封面轨道">
+        <div className="orbit-system" aria-hidden="true">
+          {["outer", "middle", "inner"].map((orbitName, orbitIndex) => (
+            <span className={`orbit orbit--${orbitName}`} key={orbitName}>
+              {covers.map((cover, index) => index % 3 === orbitIndex ? (
+                <i
+                  className="orbit-star"
+                  key={cover.id}
+                  style={orbitStarStyle(index, covers.length)}
+                />
+              ) : null)}
+            </span>
+          ))}
+        </div>
+      </section>
 
       {flowOpen && (
         <CoverFlow

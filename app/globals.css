@@ -1989,6 +1989,64 @@ main > footer .footer-note {
   min-height: 44px;
 }
 
+/* The album ends on a quiet orbital back cover. Each star is one published
+   cover; the count is rendered from the live album rather than hardcoded. */
+.orbit-coda {
+  background:
+    linear-gradient(rgba(23, 24, 21, .018) 1px, transparent 1px),
+    var(--white);
+  background-size: 100% 28px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
+  min-height: clamp(380px, 52vh, 560px);
+  overflow: hidden;
+  padding: 0 4vw;
+  position: relative;
+}
+
+.orbit-system {
+  aspect-ratio: 2 / 1;
+  bottom: clamp(-160px, -8vw, -110px);
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  width: min(1160px, 92vw);
+  z-index: 1;
+}
+
+.orbit-system::before {
+  background: radial-gradient(ellipse at center, rgba(183, 71, 53, .13), rgba(183, 71, 53, .035) 35%, transparent 68%);
+  content: "";
+  filter: blur(24px);
+  inset: 4% 8%;
+  position: absolute;
+}
+
+.orbit {
+  border: 1px solid rgba(23, 24, 21, .26);
+  border-radius: 50%;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+
+.orbit--outer { height: 86%; width: 100%; }
+.orbit--middle { height: 61%; width: 72%; transform: translate(-50%, -50%) rotate(12deg); }
+.orbit--inner { height: 35%; width: 43%; transform: translate(-50%, -50%) rotate(-18deg); }
+
+.orbit-star {
+  aspect-ratio: 1;
+  background: var(--red);
+  border: 3px solid var(--white);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(23, 24, 21, .25), 0 8px 20px rgba(48, 37, 23, .16);
+  display: block;
+  height: clamp(8px, 1.1vw, 16px);
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(8px, 1.1vw, 16px);
+}
+
 @media (max-width: 1050px) {
   .hero-album {
     margin-left: -1.25rem;
@@ -2059,6 +2117,17 @@ main > footer .footer-note {
   main > footer {
     min-height: 156px;
   }
+
+  .orbit-coda {
+    min-height: 430px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .orbit-system {
+    bottom: -34px;
+    width: 150vw;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2075,4 +2144,5 @@ main > footer .footer-note {
   .primary-button {
     transition-property: color, background-color, border-color, opacity, box-shadow;
   }
+
 }
