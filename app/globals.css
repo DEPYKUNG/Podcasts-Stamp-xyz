@@ -1902,7 +1902,7 @@ footer p {
 
 .collect-symbol.is-check::before {
   transform: translate(-8px, 1px) rotate(45deg);
-  width: 6px;
+  width: 8px;
 }
 
 .collect-symbol.is-check::after {

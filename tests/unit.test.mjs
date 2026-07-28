@@ -111,6 +111,10 @@ test("Cover Flow uses the compact issue-model scale and a clipped fading reflect
   assert.match(css,/\.cover-flow__card[\s\S]{0,900}translate\(-50%, calc\(-50% - 7vh\)\)[\s\S]{0,500}scale\(calc\(\.833333 - var\(--flow-abs\) \* \.133333\)\)/);
   assert.match(css,/\.cover-flow__reflection\s*\{[\s\S]{0,700}height:\s*28%[\s\S]{0,700}mask-image:\s*linear-gradient\(to bottom, rgba\(0,0,0,\.72\), transparent 72%\)[\s\S]{0,700}pointer-events:\s*none/);
   assert.match(css,/\.cover-flow__reflection img[\s\S]{0,400}object-position:\s*center bottom[\s\S]{0,400}transform:\s*scaleY\(-1\)/);});
+test("collected check uses overlapping straight segments without a joint gap",async()=>{const css=await readFile(new URL("../app/globals.css",import.meta.url),"utf8");
+  assert.match(css,/\.collect-symbol::before,[\s\S]{0,300}border-radius:\s*0[\s\S]{0,300}height:\s*1\.5px/);
+  assert.match(css,/\.collect-symbol\.is-check::before[\s\S]{0,180}translate\(-8px, 1px\) rotate\(45deg\)[\s\S]{0,120}width:\s*8px/);
+  assert.match(css,/\.collect-symbol\.is-check::after[\s\S]{0,180}translate\(-4px, -1px\) rotate\(-45deg\)[\s\S]{0,120}width:\s*13px/);});
 
 test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),
