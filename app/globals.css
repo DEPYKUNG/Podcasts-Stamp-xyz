@@ -1247,6 +1247,21 @@ footer p {
   z-index: 1;
 }
 
+.cover-flow__stage::before {
+  background: linear-gradient(180deg, rgba(255,248,224,.2), rgba(255,244,210,.085) 54%, transparent 100%);
+  clip-path: polygon(45% 0, 55% 0, 76% 100%, 24% 100%);
+  content: "";
+  height: min(70vh, 720px);
+  left: 50%;
+  opacity: .82;
+  pointer-events: none;
+  position: absolute;
+  top: -24px;
+  transform: translateX(-50%);
+  width: min(74vw, 860px);
+  z-index: 0;
+}
+
 .cover-flow__stage.is-dragging { cursor: grabbing; }
 
 .cover-flow__track {
@@ -1256,6 +1271,7 @@ footer p {
   position: relative;
   transform-style: preserve-3d;
   width: 100%;
+  z-index: 1;
 }
 
 .cover-flow__card {
@@ -1315,12 +1331,22 @@ footer p {
 }
 
 .cover-flow__card.is-current .cover-flow__artwork::before {
-  background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 18%);
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(255,250,232,.34), transparent 48%),
+    linear-gradient(180deg, rgba(255,248,224,.2), transparent 28%);
   content: "";
   inset: 0;
   pointer-events: none;
   position: absolute;
   z-index: 1;
+}
+
+.cover-flow__card.is-current .cover-flow__artwork {
+  box-shadow:
+    0 36px 78px rgba(0,0,0,.58),
+    0 -18px 46px rgba(255,244,210,.14),
+    0 1px 0 rgba(255,255,255,.3) inset;
+  filter: brightness(1.07) saturate(1.02);
 }
 
 .cover-flow__meta {
