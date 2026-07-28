@@ -107,6 +107,10 @@ test("Cover Flow background stays behind the interactive content",async()=>{cons
   assert.match(css,/\.cover-flow__backdrop[\s\S]{0,500}z-index:\s*0/);
   assert.match(css,/\.cover-flow__stage[\s\S]{0,500}z-index:\s*1/);
   assert.match(css,/\.cover-flow__meta[\s\S]{0,500}z-index:\s*1/);});
+test("Cover Flow uses the compact issue-model scale and a clipped fading reflection",async()=>{const css=await readFile(new URL("../app/globals.css",import.meta.url),"utf8");
+  assert.match(css,/\.cover-flow__card[\s\S]{0,900}translate\(-50%, calc\(-50% - 7vh\)\)[\s\S]{0,500}scale\(calc\(\.833333 - var\(--flow-abs\) \* \.133333\)\)/);
+  assert.match(css,/\.cover-flow__reflection\s*\{[\s\S]{0,700}height:\s*28%[\s\S]{0,700}mask-image:\s*linear-gradient\(to bottom, rgba\(0,0,0,\.72\), transparent 72%\)[\s\S]{0,700}pointer-events:\s*none/);
+  assert.match(css,/\.cover-flow__reflection img[\s\S]{0,400}object-position:\s*center bottom[\s\S]{0,400}transform:\s*scaleY\(-1\)/);});
 
 test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),

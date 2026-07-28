@@ -1241,11 +1241,11 @@ footer p {
   position: absolute;
   top: 50%;
   transform:
-    translate(-50%, -50%)
+    translate(-50%, calc(-50% - 7vh))
     translateX(calc(var(--flow-offset) * clamp(138px, 18vw, 250px) + var(--flow-drag-x, 0px)))
     translateZ(calc(var(--flow-abs) * -105px))
     rotateY(calc(var(--flow-side) * -52deg))
-    scale(calc(1 - var(--flow-abs) * .16));
+    scale(calc(.833333 - var(--flow-abs) * .133333));
   transform-style: preserve-3d;
   transition: transform 400ms cubic-bezier(.22, 1, .36, 1), opacity 260ms ease, filter 260ms ease;
   width: min(42vw, 460px);
@@ -1321,7 +1321,7 @@ footer p {
   .cover-flow__stage { margin: 0 -16px; }
   .cover-flow__track { height: min(92vw, 470px); max-height: 58vh; }
   .cover-flow__card { width: 76vw; }
-  .cover-flow__card { transform: translate(-50%, -50%) translateX(calc(var(--flow-offset) * 69vw + var(--flow-drag-x, 0px))) translateZ(calc(var(--flow-abs) * -40px)) rotateY(calc(var(--flow-side) * -24deg)) scale(calc(1 - var(--flow-abs) * .1)); }
+  .cover-flow__card { transform: translate(-50%, calc(-50% - 5vh)) translateX(calc(var(--flow-offset) * 69vw + var(--flow-drag-x, 0px))) translateZ(calc(var(--flow-abs) * -40px)) rotateY(calc(var(--flow-side) * -24deg)) scale(calc(.833333 - var(--flow-abs) * .083333)); }
   .cover-flow__meta { min-height: 94px; padding-top: 16px; }
   .cover-flow__meta h3 { font-size: 30px; }
   .cover-flow__hint { letter-spacing: .04em; }
@@ -1329,22 +1329,27 @@ footer p {
 }
 
 .cover-flow__reflection {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.72), transparent 72%);
   display: block;
-  filter: blur(2px);
-  opacity: .16;
+  filter: blur(5px) saturate(.72);
+  height: 28%;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.72), transparent 72%);
+  opacity: .2;
   overflow: hidden;
+  pointer-events: none;
   position: absolute;
   right: 0;
-  top: calc(100% + 10px);
-  transform: scaleY(-.28);
-  transform-origin: top;
+  top: calc(100% + 12px);
   width: 100%;
 }
 
 .cover-flow__reflection img {
   display: block;
-  height: auto;
+  height: 100%;
   object-fit: contain;
+  object-position: center bottom;
+  transform: scaleY(-1);
+  transform-origin: center;
   width: 100%;
 }
 
@@ -1630,7 +1635,7 @@ footer p {
   }
 
   .cover-flow__card {
-    transform: translate(-50%, -50%) translateX(calc(var(--flow-offset) * clamp(104px, 15vw, 180px) + var(--flow-drag-x, 0px))) scale(calc(1 - var(--flow-abs) * .08));
+    transform: translate(-50%, calc(-50% - 7vh)) translateX(calc(var(--flow-offset) * clamp(104px, 15vw, 180px) + var(--flow-drag-x, 0px))) scale(calc(.833333 - var(--flow-abs) * .066667));
     transition: opacity 120ms ease, transform 120ms ease;
   }
 
