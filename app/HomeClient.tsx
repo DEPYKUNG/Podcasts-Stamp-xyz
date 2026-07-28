@@ -409,13 +409,20 @@ export default function HomeClient({
         </div>
         <div className="footer-contributor">
           <span>CONTRIBUTOR</span>
-          <a
-            href="https://github.com/DEPYKUNG/Podcasts-Stamp-xyz/graphs/contributors"
-            target="_blank"
-            rel="noreferrer"
-          >
-            DEPYKUNG ↗
-          </a>
+          <div className="contributor-list">
+            <div className="contributor-person">
+              <a href="https://okjk.co/COXq8E" target="_blank" rel="noreferrer">花卷</a>
+              <span className="contributor-avatar" aria-hidden="true" />
+            </div>
+            <div className="contributor-person">
+              <a href="https://weibo.com/u/6196101244" target="_blank" rel="noreferrer">千寻</a>
+              <span className="contributor-avatar" aria-hidden="true" />
+            </div>
+            <div className="contributor-person">
+              <a href="#" title="链接待补" onClick={(event) => event.preventDefault()}>Kaia</a>
+              <span className="contributor-avatar" aria-hidden="true" />
+            </div>
+          </div>
         </div>
         <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           从头回看 ↑

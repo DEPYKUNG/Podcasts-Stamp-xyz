@@ -908,7 +908,7 @@ footer p {
 }
 
 .footer-note,
-.footer-contributor span {
+.footer-contributor > span {
   font-family: var(--font-mono), monospace;
   font-size: 9px;
   letter-spacing: 0.08em;
@@ -922,14 +922,40 @@ footer p {
   gap: 7px;
 }
 
-.footer-contributor span {
+.footer-contributor > span {
   color: var(--muted);
 }
 
-.footer-contributor a {
+.contributor-list {
+  display: grid;
+  gap: 7px;
+}
+
+.contributor-person {
+  align-items: center;
+  display: grid;
+  gap: 9px;
+  grid-template-columns: minmax(42px, auto) 18px;
+}
+
+.contributor-person a {
   border-bottom: 1px solid var(--line);
   font-size: 11px;
   padding-bottom: 3px;
+}
+
+.contributor-person a:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.contributor-avatar {
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--muted) 20%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  display: block;
+  width: 18px;
 }
 
 .back-top {

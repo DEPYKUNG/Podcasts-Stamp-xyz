@@ -115,6 +115,12 @@ test("collected check uses overlapping straight segments without a joint gap",as
   assert.match(css,/\.collect-symbol::before,[\s\S]{0,300}border-radius:\s*0[\s\S]{0,300}height:\s*1\.5px/);
   assert.match(css,/\.collect-symbol\.is-check::before[\s\S]{0,180}translate\(-8px, 1px\) rotate\(45deg\)[\s\S]{0,120}width:\s*8px/);
   assert.match(css,/\.collect-symbol\.is-check::after[\s\S]{0,180}translate\(-4px, -1px\) rotate\(-45deg\)[\s\S]{0,120}width:\s*13px/);});
+test("footer lists three linked contributors with avatar placeholders",async()=>{const [page,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/href="https:\/\/okjk\.co\/COXq8E"[\s\S]{0,100}>花卷<\/a>/);
+  assert.match(page,/href="https:\/\/weibo\.com\/u\/6196101244"[\s\S]{0,100}>千寻<\/a>/);
+  assert.match(page,/href="#"[\s\S]{0,160}>Kaia<\/a>/);
+  assert.equal((page.match(/className="contributor-avatar"/g) ?? []).length,3);
+  assert.match(css,/\.contributor-avatar[\s\S]{0,320}border-radius:\s*50%/);});
 
 test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),
