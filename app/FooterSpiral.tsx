@@ -1,0 +1,49 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+export default function FooterSpiral() {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setVisible(true);
+        observer.disconnect();
+      },
+      { rootMargin: "0px 0px -12%", threshold: 0.22 },
+    );
+
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={rootRef}
+      className={`footer-spiral${visible ? " is-visible" : ""}`}
+      aria-hidden="true"
+    >
+      <svg viewBox="-20 -30 680 580" role="presentation">
+        <path
+          className="footer-spiral__track"
+          pathLength="1"
+          d="M326 252c0-20-16-36-36-36s-36 16-36 36 16 36 36 36c51 0 92-41 92-92s-41-92-92-92c-84 0-152 68-152 152s68 152 152 152c118 0 214-96 214-214S412-20 294-20C142-20 18 103 18 255s124 276 276 276c79 0 151-33 205-85"
+        />
+        <path
+          className="footer-spiral__arrow"
+          pathLength="1"
+          d="M468 434l31 12-18 28"
+        />
+        <circle className="footer-spiral__node footer-spiral__node--one" cx="290" cy="104" r="7" />
+        <circle className="footer-spiral__node footer-spiral__node--two" cx="138" cy="256" r="7" />
+        <circle className="footer-spiral__node footer-spiral__node--three" cx="294" cy="408" r="7" />
+      </svg>
+    </div>
+  );
+}
