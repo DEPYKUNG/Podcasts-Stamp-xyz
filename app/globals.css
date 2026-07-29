@@ -939,13 +939,13 @@ footer {
 }
 
 .footer-spiral.is-visible {
-  animation: footer-spiral-bounce 820ms cubic-bezier(.2, .8, .25, 1) both;
+  animation: footer-spiral-bounce 1150ms cubic-bezier(.16, 1, .3, 1) both;
 }
 
 @keyframes footer-spiral-bounce {
-  0% { transform: translateY(72px); }
-  58% { transform: translateY(-14px); }
-  78% { transform: translateY(6px); }
+  0% { transform: translateY(34px); }
+  62% { transform: translateY(-5px); }
+  82% { transform: translateY(1.5px); }
   100% { transform: translateY(0); }
 }
 
