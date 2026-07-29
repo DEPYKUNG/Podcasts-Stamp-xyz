@@ -1261,7 +1261,7 @@ footer p {
   --flow-accent: #3a3935;
   align-items: stretch;
   background:
-    radial-gradient(circle at 50% 48%, color-mix(in srgb, var(--flow-accent) 42%, transparent), transparent 48%),
+    radial-gradient(circle at 50% 52%, color-mix(in srgb, var(--flow-accent) 36%, transparent), transparent 52%),
     linear-gradient(180deg, #171816 0%, #090a09 100%);
   color: #fffdf7;
   display: flex;
@@ -1269,6 +1269,35 @@ footer p {
   overflow: hidden;
   position: fixed;
   z-index: 0;
+}
+
+.cover-flow__backdrop::before,
+.cover-flow__backdrop::after {
+  content: "";
+  left: 50%;
+  pointer-events: none;
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+.cover-flow__backdrop::before {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,253,236,.42), rgba(255,253,236,.16) 22%, transparent 55%),
+    linear-gradient(90deg, transparent 0%, rgba(255,253,236,.08) 46%, rgba(255,253,236,.2) 50%, rgba(255,253,236,.08) 54%, transparent 100%);
+  filter: blur(20px);
+  height: min(72vh, 620px);
+  opacity: .7;
+  top: -118px;
+  width: min(58vw, 560px);
+}
+
+.cover-flow__backdrop::after {
+  background:
+    linear-gradient(180deg, rgba(23,24,22,.84) 0%, rgba(23,24,22,.46) 38%, rgba(23,24,22,0) 100%),
+    radial-gradient(ellipse at 50% 0%, rgba(255,253,236,.18), transparent 66%);
+  height: 168px;
+  top: 0;
+  width: 100%;
 }
 
 .cover-flow {
@@ -1281,6 +1310,16 @@ footer p {
   isolation: isolate;
   width: 100%;
   z-index: 61;
+}
+
+.cover-flow::before {
+  background: linear-gradient(180deg, rgba(255,253,236,.08), rgba(255,253,236,0));
+  content: "";
+  height: 96px;
+  inset: 0 0 auto;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
 }
 
 .cover-flow__topbar {
@@ -1834,6 +1873,12 @@ footer p {
 
   .cover-flow__backdrop {
     background: #10110f;
+  }
+
+  .cover-flow__backdrop::before,
+  .cover-flow__backdrop::after,
+  .cover-flow::before {
+    display: none;
   }
 }
 
