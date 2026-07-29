@@ -108,13 +108,15 @@ test("Cover Flow background stays behind the interactive content",async()=>{cons
   assert.match(css,/\.cover-flow__stage[\s\S]{0,500}z-index:\s*1/);
   assert.match(css,/\.cover-flow__meta[\s\S]{0,500}z-index:\s*1/);});
 test("Cover Flow uses the compact issue-model scale and a clipped fading reflection",async()=>{const css=await readFile(new URL("../app/globals.css",import.meta.url),"utf8");
-  assert.match(css,/\.cover-flow__card[\s\S]{0,900}translate\(-50%, calc\(-50% - 7vh\)\)[\s\S]{0,500}scale\(calc\(\.833333 - var\(--flow-abs\) \* \.133333\)\)/);
+  assert.match(css,/\.cover-flow__card[\s\S]{0,900}translate\(-50%, calc\(-50% \+ 7vh\)\)[\s\S]{0,500}scale\(calc\(\.833333 - var\(--flow-abs\) \* \.133333\)\)/);
   assert.match(css,/\.cover-flow__reflection\s*\{[\s\S]{0,700}height:\s*28%[\s\S]{0,700}mask-image:\s*linear-gradient\(to bottom, rgba\(0,0,0,\.72\), transparent 72%\)[\s\S]{0,700}pointer-events:\s*none/);
   assert.match(css,/\.cover-flow__reflection img[\s\S]{0,400}object-position:\s*center bottom[\s\S]{0,400}transform:\s*scaleY\(-1\)/);});
 test("Cover Flow top light illuminates only the centered presentation zone",async()=>{const css=await readFile(new URL("../app/globals.css",import.meta.url),"utf8");
-  assert.match(css,/\.cover-flow__stage::before[\s\S]{0,900}clip-path:\s*polygon\(45% 0, 55% 0, 76% 100%, 24% 100%\)[\s\S]{0,900}pointer-events:\s*none[\s\S]{0,900}z-index:\s*0/);
+  assert.match(css,/\.cover-flow__card\.is-current::before[\s\S]{0,2400}conic-gradient\(from 0deg at 50% -13%[\s\S]{0,1400}filter:\s*blur\(10px\)[\s\S]{0,1200}mask-image:\s*linear-gradient\(to bottom[\s\S]{0,900}bottom:\s*calc\(100% - 16px\)[\s\S]{0,600}z-index:\s*0/);
+  assert.match(css,/\.cover-flow__card\.is-current::after[\s\S]{0,900}radial-gradient\(ellipse at center[\s\S]{0,700}top:\s*calc\(100% \+ 18px\)/);
   assert.match(css,/\.cover-flow__track[\s\S]{0,400}z-index:\s*1/);
-  assert.match(css,/\.cover-flow__card\.is-current \.cover-flow__artwork[\s\S]{0,700}filter:\s*brightness\(1\.07\) saturate\(1\.02\)/);
+  assert.match(css,/\.cover-flow__card\.is-current \.cover-flow__artwork::before[\s\S]{0,700}mix-blend-mode:\s*screen/);
+  assert.match(css,/\.cover-flow__card\.is-current \.cover-flow__artwork[\s\S]{0,700}filter:\s*brightness\(1\.025\) saturate\(1\.02\)/);
   assert.match(css,/\.cover-flow__card:not\(\.is-current\)[\s\S]{0,300}brightness\(\.72\)/);});
 test("collected check uses overlapping straight segments without a joint gap",async()=>{const css=await readFile(new URL("../app/globals.css",import.meta.url),"utf8");
   assert.match(css,/\.collect-symbol::before,[\s\S]{0,300}border-radius:\s*0[\s\S]{0,300}height:\s*1\.5px/);
