@@ -402,7 +402,7 @@ export default function HomeClient({
         </div>
       </section>
 
-      <footer>
+      <footer id="site-footer">
         <div className="footer-mark">集</div>
         <div>
           <b>小宇宙集邮册</b>
