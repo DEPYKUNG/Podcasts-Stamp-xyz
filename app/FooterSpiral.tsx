@@ -32,7 +32,7 @@ export default function FooterSpiral() {
             setVisible(false);
             runningRef.current = false;
           }, reduceMotion ? 80 : 620);
-        }, reduceMotion ? 240 : 900);
+        }, reduceMotion ? 320 : 4300);
       },
       { rootMargin: "0px 0px -18%", threshold: 0.36 },
     );

@@ -129,13 +129,14 @@ test("footer spiral easter egg bounces, returns to footer, and can repeat",async
   assert.match(spiral,/new IntersectionObserver/);
   assert.match(spiral,/observer\.disconnect\(\)/);
   assert.match(spiral,/footer\.scrollIntoView\(\{[\s\S]{0,160}block:\s*"end"/);
+  assert.match(spiral,/reduceMotion \? 320 : 4300/);
   assert.match(spiral,/setVisible\(false\)[\s\S]{0,100}runningRef\.current = false/);
   assert.doesNotMatch(spiral,/setVisible\(true\);\s*observer\.disconnect\(\)/);
   assert.equal((spiral.match(/className="footer-spiral__node footer-spiral__node--/g)??[]).length,3);
   assert.match(spiral,/className="footer-spiral__arrow"/);
   assert.match(css,/\.footer-easter-egg[\s\S]{0,400}min-height:\s*620px[\s\S]{0,200}padding-top:\s*clamp\(34px, 7vh, 72px\)/);
-  assert.match(css,/@keyframes footer-spiral-bounce[\s\S]{0,500}translateY\(72px\)[\s\S]{0,500}translateY\(-14px\)[\s\S]{0,500}translateY\(6px\)[\s\S]{0,500}translateY\(0\)/);
-  assert.match(css,/\.footer-spiral\.is-visible[\s\S]{0,180}animation:\s*footer-spiral-bounce 820ms/);
+  assert.match(css,/@keyframes footer-spiral-bounce[\s\S]{0,500}translateY\(34px\)[\s\S]{0,500}translateY\(-5px\)[\s\S]{0,500}translateY\(1\.5px\)[\s\S]{0,500}translateY\(0\)/);
+  assert.match(css,/\.footer-spiral\.is-visible[\s\S]{0,180}animation:\s*footer-spiral-bounce 1150ms cubic-bezier\(\.16, 1, \.3, 1\)/);
   assert.match(css,/\.footer-spiral__track[\s\S]{0,500}stroke-dasharray:\s*1[\s\S]{0,500}stroke-dashoffset:\s*1/);
   assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.footer-spiral__track[\s\S]{0,300}stroke-dashoffset:\s*0/);});
 
