@@ -122,6 +122,14 @@ test("footer lists three linked contributors with avatar placeholders",async()=>
   assert.equal((page.match(/className="contributor-avatar"/g) ?? []).length,3);
   assert.match(css,/\.contributor-person a[\s\S]{0,240}justify-self:\s*start[\s\S]{0,240}width:\s*max-content/);
   assert.match(css,/\.contributor-avatar[\s\S]{0,320}border-radius:\s*50%/);});
+test("footer spiral easter egg draws once with three waypoints and respects reduced motion",async()=>{const [page,spiral,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/FooterSpiral.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/<FooterSpiral\s*\/>/);
+  assert.match(spiral,/new IntersectionObserver/);
+  assert.match(spiral,/observer\.disconnect\(\)/);
+  assert.equal((spiral.match(/className="footer-spiral__node footer-spiral__node--/g)??[]).length,3);
+  assert.match(spiral,/className="footer-spiral__arrow"/);
+  assert.match(css,/\.footer-spiral__track[\s\S]{0,500}stroke-dasharray:\s*1[\s\S]{0,500}stroke-dashoffset:\s*1/);
+  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.footer-spiral__track[\s\S]{0,300}stroke-dashoffset:\s*0/);});
 
 test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),

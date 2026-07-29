@@ -896,6 +896,70 @@ footer {
   padding: 35px 4vw;
 }
 
+.footer-spiral {
+  color: #9b9c79;
+  grid-column: 1 / -1;
+  height: clamp(250px, 41vw, 480px);
+  justify-self: center;
+  margin: 10px 0 28px;
+  max-width: 660px;
+  opacity: 0.82;
+  overflow: hidden;
+  width: min(72vw, 660px);
+}
+
+.footer-spiral svg {
+  display: block;
+  height: 100%;
+  overflow: visible;
+  width: 100%;
+}
+
+.footer-spiral__track,
+.footer-spiral__arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.35;
+  vector-effect: non-scaling-stroke;
+}
+
+.footer-spiral__track {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.8s cubic-bezier(.42, 0, .2, 1);
+}
+
+.footer-spiral__arrow {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset .45s ease 2.55s;
+}
+
+.footer-spiral__node {
+  fill: currentColor;
+  opacity: 0;
+  transform: scale(.35);
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity .25s ease, transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+
+.footer-spiral__node--one { transition-delay: .85s; }
+.footer-spiral__node--two { transition-delay: 1.55s; }
+.footer-spiral__node--three { transition-delay: 2.2s; }
+
+.footer-spiral.is-visible .footer-spiral__track,
+.footer-spiral.is-visible .footer-spiral__arrow {
+  stroke-dashoffset: 0;
+}
+
+.footer-spiral.is-visible .footer-spiral__node {
+  opacity: 1;
+  transform: scale(1);
+}
+
 footer b {
   font-size: 14px;
   letter-spacing: 0.05em;
@@ -1609,6 +1673,13 @@ footer p {
     padding: 35px 20px;
   }
 
+  .footer-spiral {
+    grid-column: 1 / -1;
+    height: min(78vw, 420px);
+    margin-bottom: 18px;
+    width: min(92vw, 560px);
+  }
+
   .footer-note {
     display: none;
   }
@@ -1660,6 +1731,18 @@ footer p {
   .random-mode .modal-art,
   .random-mode .modal-copy {
     animation: none;
+  }
+
+  .footer-spiral__track,
+  .footer-spiral__arrow {
+    stroke-dashoffset: 0;
+    transition: none;
+  }
+
+  .footer-spiral__node {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   .cover-flow__card {

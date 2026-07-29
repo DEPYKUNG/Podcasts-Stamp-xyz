@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { CATEGORIES, CATEGORY_LABELS } from "../lib/types";
 import type { Category, Cover } from "../lib/types";
 import CoverFlow from "./CoverFlow";
+import FooterSpiral from "./FooterSpiral";
 import { SORT_LABELS, sortCovers } from "../lib/cover-sort";
 import type { SortMode } from "../lib/cover-sort";
 
@@ -402,6 +403,7 @@ export default function HomeClient({
       </section>
 
       <footer>
+        <FooterSpiral />
         <div className="footer-mark">集</div>
         <div>
           <b>小宇宙集邮册</b>
