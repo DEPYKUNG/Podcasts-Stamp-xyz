@@ -898,14 +898,20 @@ footer {
 
 .footer-spiral {
   color: #9b9c79;
-  grid-column: 1 / -1;
   height: clamp(250px, 41vw, 480px);
-  justify-self: center;
-  margin: 10px 0 28px;
   max-width: 660px;
   opacity: 0.82;
   overflow: hidden;
   width: min(72vw, 660px);
+}
+
+.footer-easter-egg {
+  align-items: flex-start;
+  background: var(--paper);
+  display: flex;
+  justify-content: center;
+  min-height: calc(52svh + clamp(250px, 41vw, 480px) + 12vh);
+  padding-top: 52svh;
 }
 
 .footer-spiral svg {
@@ -1674,10 +1680,13 @@ footer p {
   }
 
   .footer-spiral {
-    grid-column: 1 / -1;
     height: min(78vw, 420px);
-    margin-bottom: 18px;
     width: min(92vw, 560px);
+  }
+
+  .footer-easter-egg {
+    min-height: calc(46svh + min(78vw, 420px) + 10vh);
+    padding-top: 46svh;
   }
 
   .footer-note {
