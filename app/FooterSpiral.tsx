@@ -4,23 +4,45 @@ import { useEffect, useRef, useState } from "react";
 
 export default function FooterSpiral() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const runningRef = useRef(false);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    const footer = document.getElementById("site-footer");
+    if (!root || !footer) return;
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let returnTimer = 0;
+    let resetTimer = 0;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || runningRef.current) return;
+        runningRef.current = true;
         setVisible(true);
-        observer.disconnect();
+
+        returnTimer = window.setTimeout(() => {
+          footer.scrollIntoView({
+            behavior: reduceMotion ? "auto" : "smooth",
+            block: "end",
+          });
+
+          resetTimer = window.setTimeout(() => {
+            setVisible(false);
+            runningRef.current = false;
+          }, reduceMotion ? 80 : 620);
+        }, reduceMotion ? 240 : 900);
       },
       { rootMargin: "0px 0px -18%", threshold: 0.36 },
     );
 
     observer.observe(root);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(returnTimer);
+      window.clearTimeout(resetTimer);
+    };
   }, []);
 
   return (

@@ -122,14 +122,20 @@ test("footer lists three linked contributors with avatar placeholders",async()=>
   assert.equal((page.match(/className="contributor-avatar"/g) ?? []).length,3);
   assert.match(css,/\.contributor-person a[\s\S]{0,240}justify-self:\s*start[\s\S]{0,240}width:\s*max-content/);
   assert.match(css,/\.contributor-avatar[\s\S]{0,320}border-radius:\s*50%/);});
-test("footer spiral easter egg draws once with three waypoints and respects reduced motion",async()=>{const [page,spiral,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/FooterSpiral.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+test("footer spiral easter egg bounces, returns to footer, and can repeat",async()=>{const [page,spiral,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/FooterSpiral.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
   assert.match(page,/<\/footer>[\s\S]{0,160}<section className="footer-easter-egg"[\s\S]{0,100}<FooterSpiral\s*\/>/);
   assert.doesNotMatch(page,/<footer>[\s\S]{0,120}<FooterSpiral\s*\/>/);
+  assert.match(page,/<footer id="site-footer">/);
   assert.match(spiral,/new IntersectionObserver/);
   assert.match(spiral,/observer\.disconnect\(\)/);
+  assert.match(spiral,/footer\.scrollIntoView\(\{[\s\S]{0,160}block:\s*"end"/);
+  assert.match(spiral,/setVisible\(false\)[\s\S]{0,100}runningRef\.current = false/);
+  assert.doesNotMatch(spiral,/setVisible\(true\);\s*observer\.disconnect\(\)/);
   assert.equal((spiral.match(/className="footer-spiral__node footer-spiral__node--/g)??[]).length,3);
   assert.match(spiral,/className="footer-spiral__arrow"/);
-  assert.match(css,/\.footer-easter-egg[\s\S]{0,400}padding-top:\s*52svh/);
+  assert.match(css,/\.footer-easter-egg[\s\S]{0,400}min-height:\s*620px[\s\S]{0,200}padding-top:\s*clamp\(34px, 7vh, 72px\)/);
+  assert.match(css,/@keyframes footer-spiral-bounce[\s\S]{0,500}translateY\(72px\)[\s\S]{0,500}translateY\(-14px\)[\s\S]{0,500}translateY\(6px\)[\s\S]{0,500}translateY\(0\)/);
+  assert.match(css,/\.footer-spiral\.is-visible[\s\S]{0,180}animation:\s*footer-spiral-bounce 820ms/);
   assert.match(css,/\.footer-spiral__track[\s\S]{0,500}stroke-dasharray:\s*1[\s\S]{0,500}stroke-dashoffset:\s*1/);
   assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.footer-spiral__track[\s\S]{0,300}stroke-dashoffset:\s*0/);});
 
