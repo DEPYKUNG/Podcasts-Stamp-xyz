@@ -403,7 +403,6 @@ export default function HomeClient({
       </section>
 
       <footer>
-        <FooterSpiral />
         <div className="footer-mark">集</div>
         <div>
           <b>小宇宙集邮册</b>
@@ -430,6 +429,10 @@ export default function HomeClient({
           从头回看 ↑
         </button>
       </footer>
+
+      <section className="footer-easter-egg" aria-hidden="true">
+        <FooterSpiral />
+      </section>
 
       {flowOpen && (
         <CoverFlow
