@@ -1338,6 +1338,7 @@ footer p {
   position: relative;
   transform-style: preserve-3d;
   width: 100%;
+  z-index: 1;
 }
 
 .cover-flow__card {
@@ -1347,11 +1348,12 @@ footer p {
   border: 0;
   cursor: pointer;
   left: 50%;
+  isolation: isolate;
   padding: 0;
   position: absolute;
   top: 50%;
   transform:
-    translate(-50%, calc(-50% - 7vh))
+    translate(-50%, calc(-50% + 7vh))
     translateX(calc(var(--flow-offset) * clamp(138px, 18vw, 250px) + var(--flow-drag-x, 0px)))
     translateZ(calc(var(--flow-abs) * -105px))
     rotateY(calc(var(--flow-side) * -52deg))
@@ -1371,6 +1373,40 @@ footer p {
   opacity: calc(1 - var(--flow-abs) * .18);
 }
 
+.cover-flow__card.is-current::before {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,.98), rgba(0,0,0,.88) 58%, rgba(0,0,0,.74) 82%, rgba(0,0,0,.64) 100%);
+  background:
+    conic-gradient(from 0deg at 50% -13%, transparent 0deg 164deg, rgba(255,248,220,.06) 169deg, rgba(255,253,238,.4) 180deg, rgba(255,248,220,.06) 191deg, transparent 196deg 360deg),
+    conic-gradient(from 0deg at 50% -13%, transparent 0deg 142deg, rgba(255,244,204,.025) 148deg, rgba(255,247,216,.12) 162deg, rgba(255,251,232,.2) 180deg, rgba(255,247,216,.12) 198deg, rgba(255,244,204,.025) 212deg, transparent 218deg 360deg);
+  content: "";
+  filter: blur(10px);
+  height: clamp(190px, 29vh, 330px);
+  left: 50%;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.98), rgba(0,0,0,.88) 58%, rgba(0,0,0,.74) 82%, rgba(0,0,0,.64) 100%);
+  opacity: .92;
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% - 16px);
+  transform: translateX(-50%);
+  width: 152%;
+  z-index: 0;
+}
+
+.cover-flow__card.is-current::after {
+  background: radial-gradient(ellipse at center, rgba(255,246,214,.2), rgba(255,242,198,.065) 38%, transparent 72%);
+  content: "";
+  filter: blur(15px);
+  height: 32%;
+  left: 50%;
+  opacity: .72;
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 18px);
+  transform: translateX(-50%);
+  width: 126%;
+  z-index: 0;
+}
+
 .cover-flow__artwork {
   aspect-ratio: 1;
   background: #f7f4ea;
@@ -1379,6 +1415,7 @@ footer p {
   overflow: visible;
   position: relative;
   width: 100%;
+  z-index: 1;
 }
 
 .cover-flow__artwork::after {
@@ -1397,12 +1434,23 @@ footer p {
 }
 
 .cover-flow__card.is-current .cover-flow__artwork::before {
-  background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 18%);
+  background:
+    radial-gradient(ellipse 74% 58% at 50% 0%, rgba(255,255,244,.4), rgba(255,250,228,.16) 46%, transparent 76%),
+    linear-gradient(180deg, rgba(255,252,236,.13), rgba(255,248,220,.035) 52%, transparent 80%);
   content: "";
   inset: 0;
   pointer-events: none;
   position: absolute;
+  mix-blend-mode: screen;
   z-index: 1;
+}
+
+.cover-flow__card.is-current .cover-flow__artwork {
+  box-shadow:
+    0 36px 78px rgba(0,0,0,.58),
+    0 -18px 52px rgba(255,244,210,.12),
+    0 1px 0 rgba(255,255,255,.3) inset;
+  filter: brightness(1.025) saturate(1.02);
 }
 
 .cover-flow__meta {
@@ -1431,7 +1479,8 @@ footer p {
   .cover-flow__stage { margin: 0 -16px; }
   .cover-flow__track { height: min(92vw, 470px); max-height: 58vh; }
   .cover-flow__card { width: 76vw; }
-  .cover-flow__card { transform: translate(-50%, calc(-50% - 5vh)) translateX(calc(var(--flow-offset) * 69vw + var(--flow-drag-x, 0px))) translateZ(calc(var(--flow-abs) * -40px)) rotateY(calc(var(--flow-side) * -24deg)) scale(calc(.833333 - var(--flow-abs) * .083333)); }
+  .cover-flow__card { transform: translate(-50%, calc(-50% + 5vh)) translateX(calc(var(--flow-offset) * 69vw + var(--flow-drag-x, 0px))) translateZ(calc(var(--flow-abs) * -40px)) rotateY(calc(var(--flow-side) * -24deg)) scale(calc(.833333 - var(--flow-abs) * .083333)); }
+  .cover-flow__card.is-current::before { height: clamp(140px, 24vh, 230px); width: 128%; }
   .cover-flow__meta { min-height: 94px; padding-top: 16px; }
   .cover-flow__meta h3 { font-size: 30px; }
   .cover-flow__hint { letter-spacing: .04em; }
@@ -1771,7 +1820,7 @@ footer p {
   }
 
   .cover-flow__card {
-    transform: translate(-50%, calc(-50% - 7vh)) translateX(calc(var(--flow-offset) * clamp(104px, 15vw, 180px) + var(--flow-drag-x, 0px))) scale(calc(.833333 - var(--flow-abs) * .066667));
+    transform: translate(-50%, calc(-50% + 7vh)) translateX(calc(var(--flow-offset) * clamp(104px, 15vw, 180px) + var(--flow-drag-x, 0px))) scale(calc(.833333 - var(--flow-abs) * .066667));
     transition: opacity 120ms ease, transform 120ms ease;
   }
 
