@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { CATEGORIES, CATEGORY_LABELS } from "../lib/types";
-import type { Category, Cover } from "../lib/types";
+import type { Category, Cover, Volume } from "../lib/types";
 import CoverFlow from "./CoverFlow";
 import FooterSpiral from "./FooterSpiral";
 import { SORT_LABELS, sortCovers } from "../lib/cover-sort";
@@ -14,6 +15,7 @@ type HomeClientProps = {
   initialItems: Cover[];
   initialFeaturedItems: Cover[];
   initialLoadFailed?: boolean;
+  initialCurrentVolume?: Volume | null;
 };
 
 const filters: Filter[] = ["全部", ...CATEGORIES];
@@ -32,11 +34,10 @@ export default function HomeClient({
   initialItems,
   initialFeaturedItems,
   initialLoadFailed = false,
+  initialCurrentVolume = null,
 }: HomeClientProps) {
   const [covers, setCovers] = useState<Cover[]>(initialItems);
-  const [featuredCovers, setFeaturedCovers] = useState<Cover[]>(
-    initialFeaturedItems.length === 4 ? initialFeaturedItems : [],
-  );
+  const featuredCovers = initialFeaturedItems.length === 4 ? initialFeaturedItems : [];
   const [loadFailed, setLoadFailed] = useState(initialLoadFailed);
   const [retrying, setRetrying] = useState(false);
   const [query, setQuery] = useState("");
@@ -67,11 +68,9 @@ export default function HomeClient({
       };
       if (!Array.isArray(data.items)) throw new Error("invalid_covers");
       setCovers(data.items);
-      setFeaturedCovers(data.featuredItems?.length === 4 ? data.featuredItems : []);
       setLoadFailed(false);
     } catch {
       setCovers([]);
-      setFeaturedCovers([]);
       setLoadFailed(true);
     } finally {
       setRetrying(false);
@@ -180,7 +179,9 @@ export default function HomeClient({
           <span>小宇宙集邮册</span>
         </a>
         <nav aria-label="主导航">
-          <a href="#collection">全册</a>
+          <a href="#current-volume">本卷</a>
+          <a href="#collection">馆藏</a>
+          <Link href="/volumes">卷册</Link>
           <a href="#about">关于</a>
         </nav>
         <div className="header-actions">
@@ -216,10 +217,10 @@ export default function HomeClient({
             </span>
           </div>
         </div>
-        {featuredCovers.length === 4 && <div className="hero-album" aria-label="集邮册内页预览">
+        {featuredCovers.length === 4 && <div className="hero-album" aria-label="当前卷代表封面">
           <div className="album-note">
-            <span>本期精选</span>
-            <b>VOL. 01</b>
+            <span>{initialCurrentVolume?.title ?? "本期精选"}</span>
+            <b>{initialCurrentVolume?.number ? `VOL. ${String(initialCurrentVolume.number).padStart(2,"0")}` : "VOL. 01"}</b>
           </div>
           <div className="album-page">
             {featuredCovers.map((cover) => (
@@ -245,14 +246,25 @@ export default function HomeClient({
         </div>}
       </section>
 
+      {initialCurrentVolume && <section className="current-volume" id="current-volume">
+        <div className="section-heading volume-heading">
+          <div><p className="eyebrow">CURRENT VOLUME · {initialCurrentVolume.publishedAt ? new Date(initialCurrentVolume.publishedAt).getFullYear() : ""}</p><h2>{initialCurrentVolume.title}</h2></div>
+          <p>{initialCurrentVolume.introduction}</p>
+        </div>
+        <div className="volume-preview-grid">
+          {initialCurrentVolume.members.slice(0,12).map((cover)=><button type="button" className="volume-preview-item" key={cover.id} onClick={()=>openDetail(cover)} style={{"--accent":cover.accent} as React.CSSProperties}><span className="stamp-perforation"><img src={cover.image} alt={`${cover.title}节目封面`}/></span><span><b>{cover.issue}</b>{cover.title}</span></button>)}
+        </div>
+        <Link className="outline-button volume-link" href={`/volumes/${initialCurrentVolume.number}`}>查看完整本卷</Link>
+      </section>}
+
       <section className="collection" id="collection">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">THE ALBUM</p>
-            <h2>全册</h2>
+            <p className="eyebrow">THE ARCHIVE</p>
+            <h2>全部馆藏</h2>
           </div>
           <p>
-            本册绝非排行榜，只想要把编者眼中的视觉之美带给大家。
+            馆藏绝非排行榜，只想要把编者眼中的视觉之美带给大家。
             <br />
             欢迎按你喜欢的设计语言或颜色翻阅，并跳转节目同步收听。
             <br />
@@ -472,6 +484,7 @@ export default function HomeClient({
                 aria-live={randomMode ? "polite" : undefined}
               >
                 <p className="eyebrow">{selected.issue} · {selected.year}</p>
+                {!!selected.volumes?.length && <div className="detail-volumes">收录于 {selected.volumes.map((volume,index)=><span key={volume.number}>{index>0?"、":""}<Link href={`/volumes/${volume.number}`}>VOL. {String(volume.number).padStart(2,"0")} {volume.title}</Link></span>)}</div>}
                 <h2 id="modal-title">{selected.title}</h2>
                 <p className="modal-author">{selected.author}</p>
                 <p className="modal-note">{selected.note}</p>

@@ -147,7 +147,7 @@ test("footer spiral easter egg bounces, returns to footer, and can repeat",async
   assert.match(css,/\.footer-spiral__track[\s\S]{0,500}stroke-dasharray:\s*1[\s\S]{0,500}stroke-dashoffset:\s*1/);
   assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.footer-spiral__track[\s\S]{0,300}stroke-dashoffset:\s*0/);});
 
-test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
+test("legacy featured covers seed the first volume while volume management becomes the editor",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),
   readFile(new URL("../drizzle/0004_featured_covers.sql",import.meta.url),"utf8"),
   readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8"),
@@ -158,16 +158,17 @@ test("featured covers are four ordered admin-managed slots",async()=>{const [db,
 ]);
   for(const source of [db,migration]) assert.match(source,/featured_covers/);
   assert.match(migration,/CHECK\(slot BETWEEN 1 AND 4\)/);
-  assert.match(admin,/本期精选/);
+  assert.match(admin,/封面库/);assert.match(admin,/卷管理/);assert.match(admin,/首页代表 4 枚/);assert.doesNotMatch(admin,/保存本期精选/);
   assert.match(admin,/\[0,1,2,3\]\.map/);
-  assert.match(admin,/new Set\(featuredIds\)\.size!==4/);
+  assert.match(admin,/representativeIds/);
   assert.match(featuredRoute,/body\.ids\.length !== 4/);
   assert.match(featuredRoute,/new Set\(ids\)\.size !== 4/);
   assert.match(featuredRoute,/is_published=1/);
   assert.match(candidates,/featured_slot/);
   assert.match(publicQuery,/featuredItems/);
   assert.match(publicQuery,/ORDER BY f\.slot/);
-  assert.match(page,/data\.featuredItems\?\.length === 4/);
+  assert.match(page,/initialFeaturedItems\.length === 4/);
+  assert.doesNotMatch(page,/setFeaturedCovers\(data\.featuredItems/);
   assert.match(page,/featuredCovers\.map/);
 });
 
@@ -189,8 +190,14 @@ test("homepage server rendering uses live public data without seed or initial AP
   assert.match(publicQuery,/WHERE c\.is_published = 1/);
 });
 
-test("featured covers cannot be withdrawn or deleted before replacement",async()=>{const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
-  assert.equal((route.match(/error:"featured_cover"/g)??[]).length,2);
-  assert.match(route,/body\.isPublished===false/);
-  assert.match(route,/DELETE FROM featured_covers|SELECT slot FROM featured_covers/);
+test("current volume representatives and minimum membership protect withdrawal and deletion",async()=>{const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
+  assert.equal((route.match(/error:"current_volume_cover"/g)??[]).length,2);assert.match(route,/body\.isPublished===false/);assert.match(route,/currentRisk\.featured_slot/);assert.match(route,/member_count\)<=4/);
+});
+
+test("volumes have stable publish-time numbers, reusable membership, and a current setting",async()=>{const [migration,db,route,query,home,admin]=await Promise.all([
+  readFile(new URL("../drizzle/0005_volumes.sql",import.meta.url),"utf8"),readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),readFile(new URL("../app/api/admin/volumes/[id]/route.ts",import.meta.url),"utf8"),readFile(new URL("../lib/volumes.ts",import.meta.url),"utf8"),readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8")]);
+  for(const source of [migration,db]){assert.match(source,/CREATE TABLE IF NOT EXISTS volumes/);assert.match(source,/CREATE TABLE IF NOT EXISTS volume_members/);assert.match(source,/current_volume_id/);}
+  assert.match(migration,/ROW_NUMBER\(\) OVER \(ORDER BY c\.published_at ASC,c\.sort_order ASC,c\.podcast_id ASC\)/);assert.match(route,/MAX\(volume_number\)/);assert.match(route,/members\.length<4\|\|representatives\.length!==4/);assert.match(route,/published_only/);
+  assert.match(query,/JOIN published p ON p\.id=vm\.podcast_id/);assert.match(query,/fallbackRepresentatives/);assert.match(home,/initialCurrentVolume\.members\.slice\(0,12\)/);assert.match(home,/全部馆藏/);assert.match(home,/\/volumes\/\$\{volume\.number\}/);
+  assert.match(admin,/新建草稿卷/);assert.match(admin,/发布并设为当前卷/);assert.match(admin,/恢复为往期卷/);
 });
