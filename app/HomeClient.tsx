@@ -273,7 +273,7 @@ export default function HomeClient({
           <p>{initialCurrentVolume.introduction}</p>
         </div>
         <div className="volume-preview-grid">
-          {initialCurrentVolume.members.slice(0,12).map((cover)=><button type="button" className="volume-preview-item" key={cover.id} onClick={()=>openDetail(cover)} style={{"--accent":cover.accent} as React.CSSProperties}><span className="stamp-perforation"><img src={cover.image} alt={`${cover.title}节目封面`}/></span><span><b>{cover.issue}</b>{cover.title}</span></button>)}
+          {initialCurrentVolume.members.slice(0,12).map((cover)=><button type="button" className="volume-preview-item cover-button" key={cover.id} onClick={()=>openDetail(cover)} aria-label={`查看 ${cover.title} 封面详情`} style={{"--accent":cover.accent} as React.CSSProperties}><span className="stamp-shadow"><span className="stamp-perforation"><img src={cover.image} alt={`${cover.title}节目封面`}/></span></span><span className="volume-preview-caption"><b>{cover.issue}</b>{cover.title}</span></button>)}
         </div>
         <Link className="outline-button volume-link" href={`/volumes/${initialCurrentVolume.number}`}>查看完整本卷</Link>
       </section>}

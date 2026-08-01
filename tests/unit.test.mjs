@@ -194,3 +194,10 @@ test("homepage uses three accessible top tabs with a non-interactive slot-machin
   assert.match(page,/PODCAST SLOTS · COMING SOON/);assert.match(page,/功能占位 · 暂未开放/);assert.doesNotMatch(page,/spinSlots|slotResult|开始抽取/);
   assert.match(server,/searchParams:Promise<\{tab\?:string\}>/);assert.match(server,/initialTab=\{initialTab\}/);assert.match(css,/\.home-tabs button\[aria-selected="true"\]/);assert.match(css,/\[role="tabpanel"\]\[hidden\]\{display:none\}/);
 });
+
+test("current-volume stamps share the archive hover, accent layer, and pressed feedback",async()=>{const [page,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/className="volume-preview-item cover-button"[\s\S]{0,300}className="stamp-shadow"[\s\S]{0,160}className="stamp-perforation"/);
+  assert.match(css,/\.stamp-shadow::after[\s\S]{0,220}background:\s*var\(--accent\)[\s\S]{0,220}opacity:\s*0/);assert.match(css,/\.cover-button:hover \.stamp-shadow::after[\s\S]{0,100}opacity:\s*0\.75/);
+  assert.match(css,/\.cover-button:hover \.stamp-shadow[\s\S]{0,180}translate\(-3px, -4px\) rotate\(-0\.45deg\)/);assert.match(css,/\.cover-button:active \.stamp-shadow[\s\S]{0,120}translate\(0, 1px\) rotate\(0\)/);
+  assert.match(css,/\.cover-card \.stamp-perforation,[\s\S]{0,80}\.volume-preview-item \.stamp-perforation/);assert.doesNotMatch(css,/\.volume-preview-item:hover>\.stamp-perforation/);
+});
