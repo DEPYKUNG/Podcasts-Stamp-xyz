@@ -891,91 +891,25 @@ footer {
   align-items: center;
   display: grid;
   gap: 18px;
-  grid-template-columns: auto 1fr auto auto;
+  grid-template-columns: auto 1fr auto;
   min-height: 150px;
   padding: 35px 4vw;
 }
 
-.footer-spiral {
-  color: #9b9c79;
-  height: clamp(240px, 36vw, 420px);
-  max-width: 660px;
-  opacity: 0.82;
-  overflow: hidden;
-  width: min(72vw, 660px);
+.footer-bounce-trigger {
+  height: clamp(72px, 12vh, 120px);
+  pointer-events: none;
 }
 
-.footer-easter-egg {
-  align-items: flex-start;
-  background: var(--paper);
-  display: flex;
-  justify-content: center;
-  min-height: 620px;
-  overflow: hidden;
-  padding-top: clamp(34px, 7vh, 72px);
+#site-footer.is-bouncing {
+  animation: footer-bounce 900ms cubic-bezier(.16, 1, .3, 1) both;
 }
 
-.footer-spiral svg {
-  display: block;
-  height: 100%;
-  overflow: visible;
-  width: 100%;
-}
-
-.footer-spiral__track,
-.footer-spiral__arrow {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.35;
-  vector-effect: non-scaling-stroke;
-}
-
-.footer-spiral__track {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 2.8s cubic-bezier(.42, 0, .2, 1);
-}
-
-.footer-spiral.is-visible {
-  animation: footer-spiral-bounce 1150ms cubic-bezier(.16, 1, .3, 1) both;
-}
-
-@keyframes footer-spiral-bounce {
-  0% { transform: translateY(34px); }
-  62% { transform: translateY(-5px); }
-  82% { transform: translateY(1.5px); }
+@keyframes footer-bounce {
+  0% { transform: translateY(24px); }
+  58% { transform: translateY(-6px); }
+  80% { transform: translateY(2px); }
   100% { transform: translateY(0); }
-}
-
-.footer-spiral__arrow {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset .45s ease 2.55s;
-}
-
-.footer-spiral__node {
-  fill: currentColor;
-  opacity: 0;
-  transform: scale(.35);
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: opacity .25s ease, transform .35s cubic-bezier(.2, .8, .2, 1);
-}
-
-.footer-spiral__node--one { transition-delay: .85s; }
-.footer-spiral__node--two { transition-delay: 1.55s; }
-.footer-spiral__node--three { transition-delay: 2.2s; }
-
-.footer-spiral.is-visible .footer-spiral__track,
-.footer-spiral.is-visible .footer-spiral__arrow {
-  stroke-dashoffset: 0;
-}
-
-.footer-spiral.is-visible .footer-spiral__node {
-  opacity: 1;
-  transform: scale(1);
 }
 
 footer b {
@@ -989,57 +923,11 @@ footer p {
   margin: 5px 0 0;
 }
 
-.footer-note,
-.footer-contributor > span {
+.footer-note {
   font-family: var(--font-mono), monospace;
   font-size: 9px;
   letter-spacing: 0.08em;
   margin: 0;
-}
-
-.footer-contributor {
-  align-items: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.footer-contributor > span {
-  color: var(--muted);
-}
-
-.contributor-list {
-  display: grid;
-  gap: 7px;
-}
-
-.contributor-person {
-  align-items: center;
-  display: grid;
-  gap: 9px;
-  grid-template-columns: minmax(42px, auto) 18px;
-}
-
-.contributor-person a {
-  border-bottom: 1px solid var(--line);
-  font-size: 11px;
-  justify-self: start;
-  padding-bottom: 3px;
-  width: max-content;
-}
-
-.contributor-person a:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 4px;
-}
-
-.contributor-avatar {
-  aspect-ratio: 1;
-  background: color-mix(in srgb, var(--muted) 20%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  display: block;
-  width: 18px;
 }
 
 .back-top {
@@ -1779,22 +1667,8 @@ footer p {
     padding: 35px 20px;
   }
 
-  .footer-spiral {
-    height: min(78vw, 360px);
-    width: min(92vw, 560px);
-  }
-
-  .footer-easter-egg {
-    min-height: min(66svh, 560px);
-    padding-top: 28px;
-  }
-
   .footer-note {
     display: none;
-  }
-
-  .footer-contributor {
-    grid-column: 2;
   }
 
   .back-top {
@@ -1842,19 +1716,7 @@ footer p {
     animation: none;
   }
 
-  .footer-spiral__track,
-  .footer-spiral__arrow {
-    stroke-dashoffset: 0;
-    transition: none;
-  }
-
-  .footer-spiral__node {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .footer-spiral.is-visible {
+  #site-footer.is-bouncing {
     animation: none;
   }
 

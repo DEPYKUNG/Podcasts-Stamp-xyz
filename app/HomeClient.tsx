@@ -5,7 +5,7 @@ import Link from "next/link";
 import { CATEGORIES, CATEGORY_LABELS } from "../lib/types";
 import type { Category, Cover, Volume } from "../lib/types";
 import CoverFlow from "./CoverFlow";
-import FooterSpiral from "./FooterSpiral";
+import FooterBounce from "./FooterBounce";
 import { SORT_LABELS, sortCovers } from "../lib/cover-sort";
 import type { SortMode } from "../lib/cover-sort";
 
@@ -447,31 +447,12 @@ export default function HomeClient({
           <b>小宇宙集邮册</b>
           <p>一份关于中文播客封面的民间观察</p>
         </div>
-        <div className="footer-contributor">
-          <span>CONTRIBUTOR</span>
-          <div className="contributor-list">
-            <div className="contributor-person">
-              <a href="https://okjk.co/COXq8E" target="_blank" rel="noreferrer">花卷</a>
-              <span className="contributor-avatar" aria-hidden="true" />
-            </div>
-            <div className="contributor-person">
-              <a href="https://weibo.com/u/6196101244" target="_blank" rel="noreferrer">千寻</a>
-              <span className="contributor-avatar" aria-hidden="true" />
-            </div>
-            <div className="contributor-person">
-              <a href="#" title="链接待补" onClick={(event) => event.preventDefault()}>Kaia</a>
-              <span className="contributor-avatar" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
         <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           从头回看 ↑
         </button>
       </footer>
 
-      <section className="footer-easter-egg" aria-hidden="true">
-        <FooterSpiral />
-      </section>
+      <FooterBounce />
 
       {flowOpen && (
         <CoverFlow

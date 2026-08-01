@@ -122,30 +122,17 @@ test("collected check uses overlapping straight segments without a joint gap",as
   assert.match(css,/\.collect-symbol::before,[\s\S]{0,300}border-radius:\s*0[\s\S]{0,300}height:\s*1\.5px/);
   assert.match(css,/\.collect-symbol\.is-check::before[\s\S]{0,180}translate\(-8px, 1px\) rotate\(45deg\)[\s\S]{0,120}width:\s*8px/);
   assert.match(css,/\.collect-symbol\.is-check::after[\s\S]{0,180}translate\(-4px, -1px\) rotate\(-45deg\)[\s\S]{0,120}width:\s*13px/);});
-test("footer lists three linked contributors with avatar placeholders",async()=>{const [page,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
-  assert.match(page,/href="https:\/\/okjk\.co\/COXq8E"[\s\S]{0,100}>花卷<\/a>/);
-  assert.match(page,/href="https:\/\/weibo\.com\/u\/6196101244"[\s\S]{0,100}>千寻<\/a>/);
-  assert.match(page,/href="#"[\s\S]{0,160}>Kaia<\/a>/);
-  assert.equal((page.match(/className="contributor-avatar"/g) ?? []).length,3);
-  assert.match(css,/\.contributor-person a[\s\S]{0,240}justify-self:\s*start[\s\S]{0,240}width:\s*max-content/);
-  assert.match(css,/\.contributor-avatar[\s\S]{0,320}border-radius:\s*50%/);});
-test("footer spiral easter egg bounces, returns to footer, and can repeat",async()=>{const [page,spiral,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/FooterSpiral.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
-  assert.match(page,/<\/footer>[\s\S]{0,160}<section className="footer-easter-egg"[\s\S]{0,100}<FooterSpiral\s*\/>/);
-  assert.doesNotMatch(page,/<footer>[\s\S]{0,120}<FooterSpiral\s*\/>/);
-  assert.match(page,/<footer id="site-footer">/);
-  assert.match(spiral,/new IntersectionObserver/);
-  assert.match(spiral,/observer\.disconnect\(\)/);
-  assert.match(spiral,/footer\.scrollIntoView\(\{[\s\S]{0,160}block:\s*"end"/);
-  assert.match(spiral,/reduceMotion \? 320 : 4300/);
-  assert.match(spiral,/setVisible\(false\)[\s\S]{0,100}runningRef\.current = false/);
-  assert.doesNotMatch(spiral,/setVisible\(true\);\s*observer\.disconnect\(\)/);
-  assert.equal((spiral.match(/className="footer-spiral__node footer-spiral__node--/g)??[]).length,3);
-  assert.match(spiral,/className="footer-spiral__arrow"/);
-  assert.match(css,/\.footer-easter-egg[\s\S]{0,400}min-height:\s*620px[\s\S]{0,200}padding-top:\s*clamp\(34px, 7vh, 72px\)/);
-  assert.match(css,/@keyframes footer-spiral-bounce[\s\S]{0,500}translateY\(34px\)[\s\S]{0,500}translateY\(-5px\)[\s\S]{0,500}translateY\(1\.5px\)[\s\S]{0,500}translateY\(0\)/);
-  assert.match(css,/\.footer-spiral\.is-visible[\s\S]{0,180}animation:\s*footer-spiral-bounce 1150ms cubic-bezier\(\.16, 1, \.3, 1\)/);
-  assert.match(css,/\.footer-spiral__track[\s\S]{0,500}stroke-dasharray:\s*1[\s\S]{0,500}stroke-dashoffset:\s*1/);
-  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.footer-spiral__track[\s\S]{0,300}stroke-dashoffset:\s*0/);});
+test("footer removes all contributor content and styling",async()=>{const [page,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  for(const source of [page,css]) assert.doesNotMatch(source,/CONTRIBUTOR|contributor|花卷|千寻|Kaia/);
+  assert.match(page,/<footer id="site-footer">/);assert.match(page,/从头回看/);
+});
+test("footer keeps a repeatable bounce without rendering easter-egg artwork",async()=>{const [page,bounce,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/FooterBounce.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/<\/footer>[\s\S]{0,100}<FooterBounce\s*\/>/);assert.match(bounce,/new IntersectionObserver/);assert.match(bounce,/observer\.disconnect\(\)/);
+  assert.match(bounce,/footer\.classList\.add\("is-bouncing"\)/);assert.match(bounce,/footer\.classList\.remove\("is-bouncing"\)[\s\S]{0,100}runningRef\.current = false/);assert.match(bounce,/footer\.scrollIntoView\(\{[\s\S]{0,160}block:\s*"end"/);
+  assert.doesNotMatch(bounce,/<svg|<path|<circle|footer-spiral/);assert.doesNotMatch(page,/footer-easter-egg|FooterSpiral/);
+  assert.match(css,/\.footer-bounce-trigger[\s\S]{0,160}height:\s*clamp\(72px, 12vh, 120px\)/);assert.match(css,/@keyframes footer-bounce[\s\S]{0,400}translateY\(24px\)[\s\S]{0,400}translateY\(-6px\)[\s\S]{0,400}translateY\(2px\)[\s\S]{0,400}translateY\(0\)/);assert.match(css,/#site-footer\.is-bouncing[\s\S]{0,160}animation:\s*footer-bounce 900ms/);
+  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*#site-footer\.is-bouncing[\s\S]{0,80}animation:\s*none/);
+});
 
 test("legacy featured covers seed the first volume while volume management becomes the editor",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),
