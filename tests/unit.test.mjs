@@ -201,3 +201,9 @@ test("volumes have stable publish-time numbers, reusable membership, and a curre
   assert.match(query,/JOIN published p ON p\.id=vm\.podcast_id/);assert.match(query,/fallbackRepresentatives/);assert.match(home,/initialCurrentVolume\.members\.slice\(0,12\)/);assert.match(home,/全部馆藏/);assert.match(home,/\/volumes\/\$\{volume\.number\}/);
   assert.match(admin,/新建草稿卷/);assert.match(admin,/发布并设为当前卷/);assert.match(admin,/恢复为往期卷/);
 });
+
+test("homepage uses three accessible top tabs with a non-interactive slot-machine placeholder",async()=>{const [page,server,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/role="tablist"/);assert.match(page,/当期卷/);assert.match(page,/全部馆藏/);assert.match(page,/播客老虎机/);assert.match(page,/role="tabpanel"/);assert.match(page,/aria-selected=\{activeTab===tab\.id\}/);assert.match(page,/ArrowLeft/);assert.match(page,/ArrowRight/);
+  assert.match(page,/PODCAST SLOTS · COMING SOON/);assert.match(page,/功能占位 · 暂未开放/);assert.doesNotMatch(page,/spinSlots|slotResult|开始抽取/);
+  assert.match(server,/searchParams:Promise<\{tab\?:string\}>/);assert.match(server,/initialTab=\{initialTab\}/);assert.match(css,/\.home-tabs button\[aria-selected="true"\]/);assert.match(css,/\[role="tabpanel"\]\[hidden\]\{display:none\}/);
+});

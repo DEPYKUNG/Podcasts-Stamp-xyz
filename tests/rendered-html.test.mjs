@@ -70,6 +70,15 @@ test("homepage HTML directly contains current published database content without
       assert.match(html, /<b>1<\/b> 枚已入册/);
       assert.doesNotMatch(html, /正面连接|小豆园子|小天章/);
       assert.doesNotMatch(html, /本期精选/);
+      const origin = new URL(response.url).origin;
+      const archiveHtml = await (await fetch(`${origin}/?tab=archive`, { headers: { accept: "text/html" } })).text();
+      const slotHtml = await (await fetch(`${origin}/?tab=slot`, { headers: { accept: "text/html" } })).text();
+      assert.match(html, /id="home-tab-current"[^>]*aria-selected="true"/);
+      assert.match(html, /id="home-panel-archive"[^>]*hidden/);
+      assert.match(archiveHtml, /id="home-tab-archive"[^>]*aria-selected="true"/);
+      assert.match(archiveHtml, /id="home-panel-current"[^>]*hidden/);
+      assert.match(slotHtml, /id="home-tab-slot"[^>]*aria-selected="true"/);
+      assert.match(slotHtml, /id="home-panel-slot"[^>]*role="tabpanel"[^>]*aria-labelledby="home-tab-slot"/);
     });
   } finally {
     await rm(state, { recursive: true, force: true });

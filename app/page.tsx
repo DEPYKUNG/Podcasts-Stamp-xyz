@@ -3,14 +3,17 @@ import type { Cover } from "../lib/types";
 import type { Volume } from "../lib/types";
 import { attachVolumeReferences, readVolumes } from "../lib/volumes";
 import HomeClient from "./HomeClient";
+import type { HomeTab } from "./HomeClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
+export default async function Home({searchParams}:{searchParams:Promise<{tab?:string}>}) {
   let initialItems: Cover[] = [];
   let initialFeaturedItems: Cover[] = [];
   let initialLoadFailed = false;
   let initialCurrentVolume: Volume | null = null;
+  const requestedTab=(await searchParams).tab;
+  const initialTab:HomeTab=requestedTab==="archive"||requestedTab==="slot"?requestedTab:"current";
 
   try {
     const [result, volumes] = await Promise.all([readPublicCovers(), readVolumes()]);
@@ -29,6 +32,7 @@ export default async function Home() {
       initialFeaturedItems={initialFeaturedItems}
       initialLoadFailed={initialLoadFailed}
       initialCurrentVolume={initialCurrentVolume}
+      initialTab={initialTab}
     />
   );
 }
