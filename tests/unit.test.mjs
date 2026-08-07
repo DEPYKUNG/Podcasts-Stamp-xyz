@@ -181,11 +181,25 @@ test("current volume representatives and minimum membership protect withdrawal a
   assert.equal((route.match(/error:"current_volume_cover"/g)??[]).length,2);assert.match(route,/body\.isPublished===false/);assert.match(route,/currentRisk\.featured_slot/);assert.match(route,/member_count\)<=4/);
 });
 
+test("saving a volume preserves existing withdrawn members without allowing new withdrawn additions",async()=>{
+  const {validateVolumeMembership}=await import("../lib/volume-membership.ts");
+  const [adminReadRoute,adminSaveRoute]=await Promise.all([
+    readFile(new URL("../app/api/admin/volumes/route.ts",import.meta.url),"utf8"),
+    readFile(new URL("../app/api/admin/volumes/[id]/route.ts",import.meta.url),"utf8"),
+  ]);
+  const publishedIds=["cover-1","cover-2","cover-3","cover-4"];
+  assert.match(adminReadRoute,/includeWithdrawnMembers:true/);
+  assert.match(adminSaveRoute,/SELECT podcast_id FROM volume_members WHERE volume_id=\?/);
+  assert.equal(validateVolumeMembership({memberIds:[...publishedIds,"withdrawn"],representativeIds:publishedIds,publishedIds,existingIds:[...publishedIds,"withdrawn"],requireFourPublished:true}),null);
+  assert.equal(validateVolumeMembership({memberIds:[...publishedIds,"new-withdrawn"],representativeIds:publishedIds,publishedIds,existingIds:publishedIds,requireFourPublished:true}),"published_only");
+  assert.equal(validateVolumeMembership({memberIds:[...publishedIds,"withdrawn"],representativeIds:["cover-1","cover-2","cover-3","withdrawn"],publishedIds,existingIds:[...publishedIds,"withdrawn"],requireFourPublished:true}),"four_required");
+});
+
 test("volumes have stable publish-time numbers, reusable membership, and a current setting",async()=>{const [migration,db,route,query,home,admin]=await Promise.all([
   readFile(new URL("../drizzle/0005_volumes.sql",import.meta.url),"utf8"),readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),readFile(new URL("../app/api/admin/volumes/[id]/route.ts",import.meta.url),"utf8"),readFile(new URL("../lib/volumes.ts",import.meta.url),"utf8"),readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8")]);
   for(const source of [migration,db]){assert.match(source,/CREATE TABLE IF NOT EXISTS volumes/);assert.match(source,/CREATE TABLE IF NOT EXISTS volume_members/);assert.match(source,/current_volume_id/);}
-  assert.match(migration,/ROW_NUMBER\(\) OVER \(ORDER BY c\.published_at ASC,c\.sort_order ASC,c\.podcast_id ASC\)/);assert.match(route,/MAX\(volume_number\)/);assert.match(route,/members\.length<4\|\|representatives\.length!==4/);assert.match(route,/published_only/);
-  assert.match(query,/JOIN published p ON p\.id=vm\.podcast_id/);assert.match(query,/fallbackRepresentatives/);assert.match(home,/initialCurrentVolume\.members\.slice\(0,12\)/);assert.match(home,/全部馆藏/);assert.match(home,/\/volumes\/\$\{volume\.number\}/);
+  assert.match(migration,/ROW_NUMBER\(\) OVER \(ORDER BY c\.published_at ASC,c\.sort_order ASC,c\.podcast_id ASC\)/);assert.match(route,/MAX\(volume_number\)/);assert.match(route,/validateVolumeMembership/);assert.match(route,/membershipError/);
+  assert.match(query,/LEFT JOIN published ON published\.podcast_id=vm\.podcast_id/);assert.match(query,/includeWithdrawnMembers/);assert.match(query,/fallbackRepresentatives/);assert.match(home,/initialCurrentVolume\.members\.slice\(0,12\)/);assert.match(home,/全部馆藏/);assert.match(home,/\/volumes\/\$\{volume\.number\}/);
   assert.match(admin,/新建草稿卷/);assert.match(admin,/发布并设为当前卷/);assert.match(admin,/恢复为往期卷/);
 });
 

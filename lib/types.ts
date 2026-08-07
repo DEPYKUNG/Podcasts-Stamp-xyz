@@ -25,6 +25,7 @@ export type Cover = {
   url: string;
   note: string;
   published_at?: string;
+  isPublished?: boolean;
   volumes?: VolumeReference[];
 };
 
