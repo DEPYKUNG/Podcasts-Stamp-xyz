@@ -1882,6 +1882,425 @@ footer p {
   }
 }
 
+/* Stamp album refresh: a night-radio post office rather than a generic paper archive. */
+main {
+  --paper: #f0ebdd;
+  --paper-deep: #ddd5c4;
+  --ink: #14262e;
+  --muted: #657176;
+  --line: #c8c5b9;
+  --red: #b7684f;
+  --signal: #78a5a7;
+  --gold: #d1a85a;
+  --white: #fffdf7;
+  background:
+    linear-gradient(rgba(20, 38, 46, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 38, 46, 0.018) 1px, transparent 1px),
+    var(--paper);
+  background-size: 24px 24px;
+}
+
+main .site-header {
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+main .wordmark-mark,
+main .footer-mark {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+main .site-header nav a::after {
+  background: var(--signal);
+}
+
+main .hero-copy {
+  background:
+    radial-gradient(circle at 92% 12%, rgba(120, 165, 167, 0.22), transparent 26%),
+    linear-gradient(145deg, #14262e 0%, #1d343c 100%);
+  color: var(--paper);
+}
+
+main .hero-copy .eyebrow {
+  color: var(--signal);
+}
+
+main .hero h1 span {
+  background-image: linear-gradient(var(--gold), var(--gold));
+  color: var(--gold);
+}
+
+main .hero-intro {
+  color: rgba(240, 235, 221, 0.7);
+}
+
+main .primary-button {
+  background: var(--signal);
+  color: var(--ink);
+}
+
+main .primary-button:hover {
+  background: var(--gold);
+}
+
+main .archive-count {
+  color: rgba(240, 235, 221, 0.6);
+}
+
+main .archive-count b {
+  color: var(--paper);
+}
+
+main .hero-album {
+  background-color: #d8d3c4;
+  background-image:
+    radial-gradient(circle at 15% 18%, rgba(255, 255, 255, 0.5), transparent 28%),
+    linear-gradient(135deg, rgba(120, 165, 167, 0.12), transparent 52%),
+    repeating-linear-gradient(0deg, rgba(20, 38, 46, 0.035) 0 1px, transparent 1px 4px);
+}
+
+main .postmark {
+  border-color: rgba(38, 86, 92, 0.54);
+  color: rgba(38, 86, 92, 0.72);
+}
+
+main .postmark::after {
+  border-color: rgba(38, 86, 92, 0.5);
+}
+
+main .section-heading h2 {
+  color: var(--ink);
+}
+
+.album-view-tabs {
+  align-items: stretch;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  gap: 0;
+  margin: 0 auto;
+  max-width: 1380px;
+}
+
+.album-view-tabs button {
+  align-items: flex-start;
+  background: transparent;
+  border: 0;
+  border-top: 2px solid transparent;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 132px;
+  padding: 16px 20px 14px 0;
+  text-align: left;
+}
+
+.album-view-tabs button + button {
+  margin-left: 26px;
+}
+
+.album-view-tabs button b {
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.album-view-tabs button span {
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.07em;
+}
+
+.album-view-tabs button.active {
+  border-top-color: var(--signal);
+  color: var(--signal);
+}
+
+.album-view-tabs button.active b {
+  color: var(--ink);
+}
+
+.album-view-tabs button:focus-visible,
+.modal-flip-button:focus-visible,
+.stamp-flip-stage:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 4px;
+}
+
+main .filter-bar {
+  border-top: 0;
+}
+
+.filter-note {
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  justify-self: end;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+main .saved-filter {
+  color: var(--muted);
+}
+
+main .saved-filter.active {
+  color: var(--signal);
+}
+
+main .card-issue {
+  color: color-mix(in srgb, var(--signal) 76%, var(--ink));
+}
+
+.cover-card[data-collected="true"] .stamp-perforation {
+  filter: drop-shadow(0 2px 2px rgba(20, 38, 46, 0.12)) drop-shadow(0 20px 25px rgba(20, 38, 46, 0.11));
+}
+
+.card-postmark {
+  align-items: center;
+  background: rgba(240, 235, 221, 0.72);
+  border: 1px solid rgba(38, 86, 92, 0.54);
+  border-radius: 50%;
+  color: rgba(38, 86, 92, 0.76);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono), monospace;
+  font-size: 7px;
+  height: 68px;
+  justify-content: center;
+  letter-spacing: 0.06em;
+  line-height: 1.5;
+  pointer-events: none;
+  position: absolute;
+  right: 4%;
+  text-align: center;
+  top: 40%;
+  transform: rotate(12deg);
+  width: 68px;
+  z-index: 3;
+}
+
+.card-postmark::before {
+  border: 1px dashed rgba(38, 86, 92, 0.42);
+  border-radius: 50%;
+  content: "";
+  inset: 5px;
+  position: absolute;
+}
+
+main .collect-button.collected {
+  color: var(--signal);
+}
+
+main .manifesto {
+  background: #14262e;
+}
+
+main .manifesto .eyebrow {
+  color: var(--signal);
+}
+
+main .manifesto-number {
+  color: rgba(120, 165, 167, 0.13);
+}
+
+.modal-flip-hint {
+  color: var(--muted);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  margin: -16px 0 22px;
+}
+
+.modal-art {
+  perspective: 1300px;
+}
+
+.stamp-flip-stage {
+  aspect-ratio: 1;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  display: block;
+  max-width: 430px;
+  padding: 0;
+  position: relative;
+  width: 100%;
+}
+
+.stamp-flip-card {
+  display: block;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  width: 100%;
+}
+
+.stamp-flip-stage.is-back .stamp-flip-card {
+  transform: rotateY(180deg);
+}
+
+.stamp-flip-face {
+  align-items: center;
+  backface-visibility: hidden;
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.stamp-flip-front {
+  transform: rotateY(0deg);
+}
+
+.stamp-flip-back {
+  transform: rotateY(180deg);
+}
+
+.stamp-back-sheet {
+  align-items: center;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 78% 22%, rgba(120, 165, 167, 0.2), transparent 22%),
+    repeating-linear-gradient(0deg, rgba(20, 38, 46, 0.035) 0 1px, transparent 1px 5px),
+    #e1d9c8;
+  box-shadow: 0 22px 32px rgba(45, 36, 26, 0.17);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 360px;
+  overflow: hidden;
+  padding: 52px;
+  position: relative;
+  text-align: left;
+  width: calc(100% - 22px);
+}
+
+.stamp-back-sheet::before,
+.stamp-back-sheet::after {
+  border: 1px solid rgba(20, 38, 46, 0.16);
+  border-radius: 50%;
+  content: "";
+  height: 138px;
+  position: absolute;
+  right: -32px;
+  top: 22px;
+  width: 138px;
+}
+
+.stamp-back-sheet::after {
+  height: 114px;
+  right: -20px;
+  top: 34px;
+  width: 114px;
+}
+
+.stamp-back-kicker,
+.stamp-back-sheet small {
+  font-family: var(--font-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+
+.stamp-back-kicker {
+  color: var(--signal);
+  margin-bottom: 24px;
+}
+
+.stamp-back-sheet strong {
+  font-size: clamp(24px, 4vw, 40px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  max-width: 7em;
+}
+
+.stamp-back-seal {
+  align-items: center;
+  border: 1px solid rgba(38, 86, 92, 0.6);
+  border-radius: 50%;
+  color: rgba(38, 86, 92, 0.78);
+  display: flex;
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  height: 58px;
+  justify-content: center;
+  position: absolute;
+  right: 18%;
+  top: 26%;
+  transform: rotate(11deg);
+  width: 58px;
+}
+
+.stamp-back-sheet p {
+  color: #536269;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 32px 0 22px;
+  max-width: 20em;
+}
+
+.stamp-back-rule {
+  border-top: 1px solid rgba(20, 38, 46, 0.24);
+  display: block;
+  margin-bottom: 14px;
+  width: 100%;
+}
+
+.modal-flip-button {
+  background: transparent !important;
+  border: 1px solid var(--line) !important;
+  color: var(--ink) !important;
+}
+
+.modal-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 760px) {
+  .album-view-tabs button {
+    min-width: 112px;
+    padding-right: 14px;
+  }
+
+  .album-view-tabs button + button {
+    margin-left: 10px;
+  }
+
+  .filter-note {
+    display: none;
+  }
+
+  .card-postmark {
+    height: 54px;
+    font-size: 6px;
+    right: 2%;
+    width: 54px;
+  }
+
+  .stamp-back-sheet {
+    padding: 34px;
+  }
+
+  .stamp-back-seal {
+    right: 12%;
+    top: 20%;
+  }
+
+  .modal-flip-hint {
+    margin-top: -8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp-flip-card {
+    transition: none;
+  }
+}
+
 /* Public homepage depth system: restrained paper layers, never decorative 3D. */
 .hero {
   overflow: visible;

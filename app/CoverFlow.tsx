@@ -217,7 +217,7 @@ export default function CoverFlow({
         }}
       >
         <div className="cover-flow__empty-state">
-          <p className="eyebrow">COVER FLOW · 封面流</p>
+          <p className="eyebrow">STAMP ALBUM · 翻册</p>
           <h2 id="cover-flow-title">暂无可浏览的封面</h2>
           <button type="button" onClick={onClose}>返回集邮册</button>
         </div>
@@ -247,7 +247,7 @@ export default function CoverFlow({
 
       <header className="cover-flow__topbar">
         <div>
-          <p className="eyebrow">COVER FLOW · 封面流</p>
+        <p className="eyebrow">STAMP ALBUM · 翻册</p>
           <h2 id="cover-flow-title">连续翻阅全册</h2>
         </div>
         <p className="cover-flow__progress">
@@ -258,7 +258,7 @@ export default function CoverFlow({
           className="cover-flow__close"
           type="button"
           onClick={onClose}
-          aria-label="退出封面流"
+          aria-label="退出翻册"
         >
           <span aria-hidden="true">×</span>
         </button>

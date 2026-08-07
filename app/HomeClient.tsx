@@ -10,6 +10,7 @@ import type { SortMode } from "../lib/cover-sort";
 
 type Filter = "全部" | Category;
 type ShuffleDirection = "initial" | "next";
+type DetailSide = "front" | "back";
 type HomeClientProps = {
   initialItems: Cover[];
   initialFeaturedItems: Cover[];
@@ -48,6 +49,7 @@ export default function HomeClient({
     catch { return []; }
   });
   const [selected, setSelected] = useState<Cover | null>(null);
+  const [detailSide, setDetailSide] = useState<DetailSide>("front");
   const [showCollected, setShowCollected] = useState(false);
   const [randomMode, setRandomMode] = useState(false);
   const [randomPool, setRandomPool] = useState<Cover[]>([]);
@@ -100,6 +102,7 @@ export default function HomeClient({
 
   const closeDetail = useCallback(() => {
     setSelected(null);
+    setDetailSide("front");
     setRandomMode(false);
     setRandomPool([]);
     setRandomRemaining([]);
@@ -111,6 +114,7 @@ export default function HomeClient({
     setRandomPool([]);
     setRandomRemaining([]);
     setShuffleDirection("initial");
+    setDetailSide("front");
     setSelected(cover);
   };
 
@@ -122,6 +126,7 @@ export default function HomeClient({
     setRandomPool([...filtered]);
     setRandomRemaining(remaining);
     setShuffleDirection("initial");
+    setDetailSide("front");
     setShuffleKey((value) => value + 1);
     setSelected(first);
   };
@@ -181,11 +186,12 @@ export default function HomeClient({
         </a>
         <nav aria-label="主导航">
           <a href="#collection">全册</a>
+          <a href="#collection" onClick={() => setShowCollected(true)}>我的册</a>
           <a href="#about">关于</a>
         </nav>
         <div className="header-actions">
           <button className="outline-button flow-button" onClick={openCoverFlow} disabled={!covers.length}>
-            封面流
+            翻册
           </button>
           <button
             className="outline-button"
@@ -193,26 +199,26 @@ export default function HomeClient({
             disabled={!filtered.length}
             title={filtered.length ? "从当前结果中随机抽取一枚" : "当前筛选没有可抽取的封面"}
           >
-            随机抽一枚
+            拆一枚
           </button>
         </div>
       </header>
 
       <section className="hero" id="top">
         <div className="hero-copy">
-          <p className="eyebrow">XYZ STAMP ALBUM · 2026</p>
+          <p className="eyebrow">XYZ SOUND POST OFFICE · 2026</p>
           <h1>
-            播客不只是声音的艺术，<span>表达的巧思也藏在封面里</span>，做成邮票收藏起来吧。
+            把听过的声音，<span>留成一枚邮票</span>，再翻出来时它还会发光。
           </h1>
           <p className="hero-intro">
-            收录小宇宙上那些让人眼前一亮，想要多看几眼的播客封面。我相信好设计会像主播们的嬉笑怒骂一样，成为我们穿越回到某个时间点的独特印记。
+            一份关于中文播客封面的民间观察。挑一枚你想多看几眼的封面，贴进自己的册子，也顺手去小宇宙听听它的声音。
           </p>
           <div className="hero-actions">
             <a className="primary-button" href="#collection">
-              开始翻阅 <span aria-hidden="true">↓</span>
+              翻开本期 <span aria-hidden="true">↓</span>
             </a>
             <span className="archive-count">
-              <b>{covers.length}</b> 枚已入册
+              <b>{collected.length}</b> 枚在我的册
             </span>
           </div>
         </div>
@@ -238,9 +244,9 @@ export default function HomeClient({
             ))}
           </div>
           <span className="postmark" aria-hidden="true">
-            made in shanghai
+            SOUND MAIL
             <br />
-            with ♥
+            SHANGHAI
           </span>
         </div>}
       </section>
@@ -249,15 +255,36 @@ export default function HomeClient({
         <div className="section-heading">
           <div>
             <p className="eyebrow">THE ALBUM</p>
-            <h2>全册</h2>
+              <h2>{showCollected ? "我的册" : "全册"}</h2>
+            </div>
+            <p>
+            本册不是排行榜，只想把编者眼中的视觉之美留给大家。
+            <br />
+            欢迎按设计语言翻阅；遇到想留下的，就盖一枚邮戳。
+            <br />
+            再跳转节目，听听封面背后的声音。
+            </p>
           </div>
-          <p>
-            本册绝非排行榜，只想要把编者眼中的视觉之美带给大家。
-            <br />
-            欢迎按你喜欢的设计语言或颜色翻阅，并跳转节目同步收听。
-            <br />
-            拥有好设计的播客，一定不会难听！
-          </p>
+
+        <div className="album-view-tabs" role="tablist" aria-label="集邮册视图">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!showCollected}
+            className={!showCollected ? "active" : ""}
+            onClick={() => setShowCollected(false)}
+          >
+            <b>全册</b><span>全部精选</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={showCollected}
+            className={showCollected ? "active" : ""}
+            onClick={() => setShowCollected(true)}
+          >
+            <b>我的册</b><span>{collected.length} 枚邮票</span>
+          </button>
         </div>
 
         <div className="filter-bar">
@@ -282,13 +309,7 @@ export default function HomeClient({
               </button>
             ))}
           </div>
-          <button
-            className={`saved-filter ${showCollected ? "active" : ""}`}
-            onClick={() => setShowCollected((value) => !value)}
-            aria-pressed={showCollected}
-          >
-            <span aria-hidden="true">✦</span> 我的集邮册 {collected.length}
-          </button>
+          <span className="filter-note">{showCollected ? "只看已贴进我的册" : "按设计语言翻阅"}</span>
         </div>
 
         <div className="result-line">
@@ -314,7 +335,12 @@ export default function HomeClient({
         ) : filtered.length ? (
           <div className="cover-grid">
             {filtered.map((cover, index) => (
-              <article className="cover-card" key={cover.id} style={{ "--accent": cover.accent } as React.CSSProperties}>
+              <article
+                className="cover-card"
+                data-collected={collected.includes(cover.id) ? "true" : "false"}
+                key={cover.id}
+                style={{ "--accent": cover.accent } as React.CSSProperties}
+              >
                 <div className="card-meta">
                   <span className="card-issue">{cover.issue}</span>
                   <span>{cover.category}</span>
@@ -335,6 +361,13 @@ export default function HomeClient({
                     </span>
                   </span>
                 </button>
+                {collected.includes(cover.id) && (
+                  <span className="card-postmark" aria-label="已贴进我的册">
+                    COLLECTED
+                    <br />
+                    SOUND MAIL
+                  </span>
+                )}
                 <div className="card-caption">
                   <div>
                     <h3>{cover.title}</h3>
@@ -345,7 +378,7 @@ export default function HomeClient({
                     onClick={() => toggleCollect(cover.id)}
                     aria-label={
                       collected.includes(cover.id)
-                        ? `把 ${cover.title} 从我的集邮册撕下`
+                        ? `把 ${cover.title} 从我的册移除`
                         : `把 ${cover.title} 贴进我的集邮册`
                     }
                   >
@@ -461,9 +494,30 @@ export default function HomeClient({
               key={`art-${selected.id}-${shuffleKey}`}
               className={`modal-art${randomMode ? ` shuffle-content shuffle-${shuffleDirection}` : ""}`}
             >
-              <span className="stamp-perforation large">
-                <img src={selected.image} alt={`${selected.title}完整节目封面`} onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
-              </span>
+              <button
+                type="button"
+                className={`stamp-flip-stage is-${detailSide}`}
+                onClick={() => setDetailSide((side) => side === "front" ? "back" : "front")}
+                aria-label={detailSide === "front" ? "翻到邮票背面" : "翻回邮票正面"}
+              >
+                <span className="stamp-flip-card">
+                  <span className="stamp-flip-face stamp-flip-front">
+                    <span className="stamp-perforation large">
+                      <img src={selected.image} alt={`${selected.title}完整节目封面`} onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
+                    </span>
+                  </span>
+                  <span className="stamp-flip-face stamp-flip-back">
+                    <span className="stamp-back-sheet">
+                      <span className="stamp-back-kicker">SOUND MAIL · POSTMARK</span>
+                      <strong>{selected.issue}</strong>
+                      <span className="stamp-back-seal">{selected.year}</span>
+                      <p>{selected.note}</p>
+                      <span className="stamp-back-rule" />
+                      <small>{selected.category} · {selected.author}</small>
+                    </span>
+                  </span>
+                </span>
+              </button>
             </div>
             <div className="modal-copy">
               <div
@@ -480,6 +534,7 @@ export default function HomeClient({
                   <span><i>主色</i><b><em className="swatch" aria-hidden="true" />{selected.accent.toUpperCase()}</b></span>
                   <span><i>收录于</i><b>VOL. 01</b></span>
                 </div>
+                <p className="modal-flip-hint">点击邮票{detailSide === "front" ? "翻到背面" : "翻回正面"}</p>
               </div>
               <div className="modal-actions">
                 {randomMode && (
@@ -500,6 +555,9 @@ export default function HomeClient({
                     )}
                   </>
                 )}
+                <button className="modal-flip-button" onClick={() => setDetailSide((side) => side === "front" ? "back" : "front")}>
+                  {detailSide === "front" ? "看邮票背面" : "看邮票正面"}
+                </button>
                 <button onClick={() => toggleCollect(selected.id)}>
                   {collected.includes(selected.id) ? "✓ 已贴进我的集邮册" : "＋ 贴进我的集邮册"}
                 </button>

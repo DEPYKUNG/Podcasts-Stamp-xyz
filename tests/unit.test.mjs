@@ -53,7 +53,7 @@ test("admin token login is a second channel with hardened cookie flags",async()=
   // 不再无条件跳转 ChatGPT 登录（手机上会被丢回首页）
   assert.doesNotMatch(page,/redirect\(chatGPTSignInPath/);});
 test("ordinary details and random browsing remain distinct experiences",async()=>{const page=await readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8");
-  assert.match(page,/随机抽一枚/);
+  assert.match(page,/拆一枚/);
   assert.match(page,/换一换/);
   assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)/);
   assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)[\s\S]{0,5000}换一换/);
@@ -76,7 +76,7 @@ test("random detail supports shuffle keyboard controls while Escape closes",asyn
 
 test("Cover Flow is a separate ordered browsing entry and component",async()=>{const [page,flow]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8")]);
   assert.match(page,/import\s+CoverFlow\s+from\s+["']\.\/CoverFlow["']/);
-  assert.match(page,/封面流/);
+  assert.match(page,/翻册/);
   assert.match(page,/<CoverFlow\b/);
   assert.match(flow,/export default function CoverFlow|export function CoverFlow/);
   assert.match(flow,/(?:covers|items|visibleCovers)\.map/);

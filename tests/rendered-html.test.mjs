@@ -67,7 +67,7 @@ test("homepage HTML directly contains current published database content without
       const html = await response.text();
       assert.match(html, /数据库当前封面/);
       assert.match(html, /只应由数据库首屏渲染/);
-      assert.match(html, /<b>1<\/b> 枚已入册/);
+      assert.match(html, /<b>0<\/b> 枚在我的册/);
       assert.doesNotMatch(html, /正面连接|小豆园子|小天章/);
       assert.doesNotMatch(html, /本期精选/);
     });
