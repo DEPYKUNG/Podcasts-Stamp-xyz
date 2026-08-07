@@ -30,7 +30,7 @@ export default function AdminDashboard({viaCookie=false}:{viaCookie?:boolean}){
 
   const counts=useMemo(()=>({published:data.candidates.filter(row=>Boolean(row.is_published)).length,withdrawn:data.candidates.filter(row=>!Boolean(row.is_published)).length}),[data.candidates]);
   const visibleCandidates=useMemo(()=>data.candidates.filter(row=>statusFilter==="all"||(statusFilter==="published"?Boolean(row.is_published):!Boolean(row.is_published))),[data.candidates,statusFilter]);
-  const publishedCandidates=useMemo(()=>data.candidates.filter(row=>Boolean(row.is_published)).sort((a,b)=>String(a.title).localeCompare(String(b.title),"zh-Hans")),[data.candidates]);
+  const publishedCandidates=useMemo(()=>data.candidates.filter(row=>Boolean(row.is_published)).sort((a,b)=>String(b.discovered_at??"").localeCompare(String(a.discovered_at??""))||Number(b.id)-Number(a.id)),[data.candidates]);
 
   const createPodcast=async(e:React.FormEvent<HTMLFormElement>)=>{
     e.preventDefault();setBusy(true);setMessage("正在验证封面并创建精选…");
