@@ -1,0 +1,30 @@
+import { requireAdminApi } from "../../../../../lib/auth";
+import { ensureDatabase } from "../../../../../lib/db";
+import { validateVolumeMembership } from "../../../../../lib/volume-membership";
+
+type Body={title?:string;introduction?:string;memberIds?:unknown;representativeIds?:unknown;action?:"save"|"publish"|"set-current"|"hide"|"restore"};
+const validMemberIds=(value:unknown)=>Array.isArray(value)&&value.every((id)=>typeof id==="string"&&/^[a-f0-9]{24}$/.test(id));
+const validRepresentativeSlots=(value:unknown)=>Array.isArray(value)&&value.length<=4&&value.every((id)=>id===""||(typeof id==="string"&&/^[a-f0-9]{24}$/.test(id)));
+
+export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}){
+  const auth=await requireAdminApi();if(!auth.ok)return auth.response;const {id}=await params;const body=await request.json() as Body;const db=await ensureDatabase();
+  const volume=await db.prepare(`SELECT * FROM volumes WHERE id=?`).bind(id).first<Record<string,unknown>>();if(!volume)return Response.json({error:"not_found"},{status:404});
+  const action=body.action??"save";const title=body.title?.trim()??String(volume.title);const introduction=body.introduction?.trim()??String(volume.introduction??"");
+  if(!["save","publish","set-current","hide","restore"].includes(action))return Response.json({error:"invalid_action"},{status:400});
+  if(!title||title.length>80)return Response.json({error:"invalid_title"},{status:400});if(introduction.length>1000)return Response.json({error:"invalid_introduction"},{status:400});
+  if(action==="hide"){const current=await db.prepare(`SELECT value FROM site_settings WHERE key='current_volume_id'`).first<{value:string}>();if(current?.value===id)return Response.json({error:"current_volume"},{status:409});await db.prepare(`UPDATE volumes SET is_visible=0,updated_at=? WHERE id=? AND status='published'`).bind(new Date().toISOString(),id).run();return Response.json({ok:true});}
+  if(action==="restore"){await db.prepare(`UPDATE volumes SET is_visible=1,updated_at=? WHERE id=? AND status='published'`).bind(new Date().toISOString(),id).run();return Response.json({ok:true});}
+  if(action==="set-current"){if(volume.status!=="published"||!Boolean(volume.is_visible))return Response.json({error:"not_public"},{status:409});const valid=await db.prepare(`SELECT COUNT(*) AS member_count,COUNT(featured_slot) AS featured_count FROM volume_members vm JOIN curations c ON c.podcast_id=vm.podcast_id WHERE vm.volume_id=? AND c.is_published=1`).bind(id).first<{member_count:number;featured_count:number}>();if(Number(valid?.member_count)<4||Number(valid?.featured_count)!==4)return Response.json({error:"four_required"},{status:409});await db.prepare(`INSERT INTO site_settings(key,value) VALUES('current_volume_id',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`).bind(id).run();return Response.json({ok:true});}
+  if(!validMemberIds(body.memberIds)||!validRepresentativeSlots(body.representativeIds))return Response.json({error:"invalid_members"},{status:400});const members=body.memberIds as string[];const representativeSlots=body.representativeIds as string[];const representatives=representativeSlots.filter(Boolean);
+  if(new Set(members).size!==members.length||new Set(representatives).size!==representatives.length||representatives.some((member)=>!members.includes(member)))return Response.json({error:"invalid_members"},{status:400});
+  const placeholders=members.map(()=>"?").join(",");const states=members.length?await db.prepare(`SELECT podcast_id,is_published FROM curations WHERE podcast_id IN (${placeholders})`).bind(...members).all<{podcast_id:string;is_published:number}>():{results:[]};
+  if((states.results?.length??0)!==members.length)return Response.json({error:"invalid_members"},{status:400});
+  const existing=await db.prepare(`SELECT podcast_id FROM volume_members WHERE volume_id=?`).bind(id).all<{podcast_id:string}>();const current=await db.prepare(`SELECT value FROM site_settings WHERE key='current_volume_id'`).first<{value:string}>();
+  const membershipError=validateVolumeMembership({memberIds:members,representativeIds:representatives,publishedIds:(states.results??[]).filter((row)=>Boolean(row.is_published)).map((row)=>row.podcast_id),existingIds:(existing.results??[]).map((row)=>row.podcast_id),requireFourPublished:action==="publish"||current?.value===id});
+  if(membershipError)return Response.json({error:membershipError},{status:409});
+  const now=new Date().toISOString();const statements=[db.prepare(`UPDATE volumes SET title=?,introduction=?,updated_at=? WHERE id=?`).bind(title,introduction,now,id),db.prepare(`DELETE FROM volume_members WHERE volume_id=?`).bind(id),...members.map((member,index)=>db.prepare(`INSERT INTO volume_members(volume_id,podcast_id,position,featured_slot) VALUES(?,?,?,?)`).bind(id,member,index+1,representativeSlots.indexOf(member)>=0?representativeSlots.indexOf(member)+1:null))];
+  if(action==="publish"){statements.push(db.prepare(`UPDATE volumes SET status='published',volume_number=COALESCE(volume_number,(SELECT COALESCE(MAX(volume_number),0)+1 FROM volumes)),published_at=COALESCE(published_at,?),is_visible=1,updated_at=? WHERE id=?`).bind(now,now,id),db.prepare(`INSERT INTO site_settings(key,value) VALUES('current_volume_id',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`).bind(id));}
+  await db.batch(statements);return Response.json({ok:true});
+}
+
+export async function DELETE(_request:Request,{params}:{params:Promise<{id:string}>}){const auth=await requireAdminApi();if(!auth.ok)return auth.response;const {id}=await params;const db=await ensureDatabase();const volume=await db.prepare(`SELECT status FROM volumes WHERE id=?`).bind(id).first<{status:string}>();if(!volume)return Response.json({error:"not_found"},{status:404});if(volume.status!=="draft")return Response.json({error:"published_volume"},{status:409});await db.batch([db.prepare(`DELETE FROM volume_members WHERE volume_id=?`).bind(id),db.prepare(`DELETE FROM volumes WHERE id=?`).bind(id)]);return Response.json({ok:true});}

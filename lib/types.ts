@@ -25,4 +25,24 @@ export type Cover = {
   url: string;
   note: string;
   published_at?: string;
+  isPublished?: boolean;
+  volumes?: VolumeReference[];
+};
+
+export type VolumeReference = {
+  number: number;
+  title: string;
+};
+
+export type Volume = {
+  id: string;
+  number: number | null;
+  title: string;
+  introduction: string;
+  status: "draft" | "published";
+  isVisible: boolean;
+  isCurrent: boolean;
+  publishedAt: string | null;
+  members: Cover[];
+  representativeIds: string[];
 };

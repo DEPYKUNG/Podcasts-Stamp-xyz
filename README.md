@@ -13,8 +13,8 @@ A human-curated visual index of Xiaoyuzhou podcast covers, grouped by design lan
 
 ## 架构 · Architecture
 
-- D1 表：`podcasts`、`podcast_images` 和 `curations`。
-- D1 tables: `podcasts`, `podcast_images`, and `curations`.
+- D1 核心表：`podcasts`、`podcast_images`、`curations`、`volumes`、`volume_members` 和 `site_settings`。
+- Core D1 tables: `podcasts`, `podcast_images`, `curations`, `volumes`, `volume_members`, and `site_settings`.
 - 图片由管理员提供受控的外部 HTTPS 地址，不启用 R2。精确允许 `image.xyzcdn.net`、`static.xiaoyuzhoufm.com` 和 `bts-image.xyzcdn.net`；服务端会确认地址可访问且返回图片 MIME 类型。人工封面的 `podcast_images.source_type` 为 `admin_url`，历史 `public_page` 与 `seed` 数据保持不变。
 - Admins provide allowlisted external HTTPS cover URLs; R2 is not enabled. Exact allowed hosts are `image.xyzcdn.net`, `static.xiaoyuzhoufm.com`, and `bts-image.xyzcdn.net`; the server verifies reachability and an image MIME type. Manual covers use `podcast_images.source_type = admin_url`, while historical `public_page` and `seed` records remain unchanged.
 
@@ -24,6 +24,8 @@ A human-curated visual index of Xiaoyuzhou podcast covers, grouped by design lan
 - `GET /api/admin/candidates`：候选、精选状态与历次采集任务，仅管理员。
 - `POST /api/admin/podcasts`：通过 `action: "create-manual"` 人工写入节目、外部封面与精选信息，可立即发布或保存为已撤下，仅管理员。该路径不访问小宇宙。
 - `POST /api/admin/curations/:id`：编辑并发布或撤下精选，仅管理员。
+- `GET /api/volumes`、`GET /api/volumes/:number`：读取公开卷册与卷详情。
+- `GET|POST /api/admin/volumes`、`PUT|DELETE /api/admin/volumes/:id`：创建、编排、发布与管理卷册，仅管理员。
 
 管理员页面 `/admin` 使用 ChatGPT 登录，并在服务端严格匹配 `ADMIN_EMAIL`。
 

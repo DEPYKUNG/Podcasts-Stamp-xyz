@@ -122,32 +122,19 @@ test("collected check uses overlapping straight segments without a joint gap",as
   assert.match(css,/\.collect-symbol::before,[\s\S]{0,300}border-radius:\s*0[\s\S]{0,300}height:\s*1\.5px/);
   assert.match(css,/\.collect-symbol\.is-check::before[\s\S]{0,180}translate\(-8px, 1px\) rotate\(45deg\)[\s\S]{0,120}width:\s*8px/);
   assert.match(css,/\.collect-symbol\.is-check::after[\s\S]{0,180}translate\(-4px, -1px\) rotate\(-45deg\)[\s\S]{0,120}width:\s*13px/);});
-test("footer lists three linked contributors with avatar placeholders",async()=>{const [page,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
-  assert.match(page,/href="https:\/\/okjk\.co\/COXq8E"[\s\S]{0,100}>花卷<\/a>/);
-  assert.match(page,/href="https:\/\/weibo\.com\/u\/6196101244"[\s\S]{0,100}>千寻<\/a>/);
-  assert.match(page,/href="#"[\s\S]{0,160}>Kaia<\/a>/);
-  assert.equal((page.match(/className="contributor-avatar"/g) ?? []).length,3);
-  assert.match(css,/\.contributor-person a[\s\S]{0,240}justify-self:\s*start[\s\S]{0,240}width:\s*max-content/);
-  assert.match(css,/\.contributor-avatar[\s\S]{0,320}border-radius:\s*50%/);});
-test("footer spiral easter egg bounces, returns to footer, and can repeat",async()=>{const [page,spiral,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/FooterSpiral.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
-  assert.match(page,/<\/footer>[\s\S]{0,160}<section className="footer-easter-egg"[\s\S]{0,100}<FooterSpiral\s*\/>/);
-  assert.doesNotMatch(page,/<footer>[\s\S]{0,120}<FooterSpiral\s*\/>/);
-  assert.match(page,/<footer id="site-footer">/);
-  assert.match(spiral,/new IntersectionObserver/);
-  assert.match(spiral,/observer\.disconnect\(\)/);
-  assert.match(spiral,/footer\.scrollIntoView\(\{[\s\S]{0,160}block:\s*"end"/);
-  assert.match(spiral,/reduceMotion \? 320 : 4300/);
-  assert.match(spiral,/setVisible\(false\)[\s\S]{0,100}runningRef\.current = false/);
-  assert.doesNotMatch(spiral,/setVisible\(true\);\s*observer\.disconnect\(\)/);
-  assert.equal((spiral.match(/className="footer-spiral__node footer-spiral__node--/g)??[]).length,3);
-  assert.match(spiral,/className="footer-spiral__arrow"/);
-  assert.match(css,/\.footer-easter-egg[\s\S]{0,400}min-height:\s*620px[\s\S]{0,200}padding-top:\s*clamp\(34px, 7vh, 72px\)/);
-  assert.match(css,/@keyframes footer-spiral-bounce[\s\S]{0,500}translateY\(34px\)[\s\S]{0,500}translateY\(-5px\)[\s\S]{0,500}translateY\(1\.5px\)[\s\S]{0,500}translateY\(0\)/);
-  assert.match(css,/\.footer-spiral\.is-visible[\s\S]{0,180}animation:\s*footer-spiral-bounce 1150ms cubic-bezier\(\.16, 1, \.3, 1\)/);
-  assert.match(css,/\.footer-spiral__track[\s\S]{0,500}stroke-dasharray:\s*1[\s\S]{0,500}stroke-dashoffset:\s*1/);
-  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*\.footer-spiral__track[\s\S]{0,300}stroke-dashoffset:\s*0/);});
+test("footer removes all contributor content and styling",async()=>{const [page,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  for(const source of [page,css]) assert.doesNotMatch(source,/CONTRIBUTOR|contributor|花卷|千寻|Kaia/);
+  assert.match(page,/<footer id="site-footer">/);assert.match(page,/从头回看/);
+});
+test("footer keeps a repeatable bounce without rendering easter-egg artwork",async()=>{const [page,bounce,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/FooterBounce.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/<\/footer>[\s\S]{0,100}<FooterBounce\s*\/>/);assert.match(bounce,/new IntersectionObserver/);assert.match(bounce,/observer\.disconnect\(\)/);
+  assert.match(bounce,/footer\.classList\.add\("is-bouncing"\)/);assert.match(bounce,/footer\.classList\.remove\("is-bouncing"\)[\s\S]{0,100}runningRef\.current = false/);assert.match(bounce,/footer\.scrollIntoView\(\{[\s\S]{0,160}block:\s*"end"/);
+  assert.doesNotMatch(bounce,/<svg|<path|<circle|footer-spiral/);assert.doesNotMatch(page,/footer-easter-egg|FooterSpiral/);
+  assert.match(css,/\.footer-bounce-trigger[\s\S]{0,160}height:\s*clamp\(72px, 12vh, 120px\)/);assert.match(css,/@keyframes footer-bounce[\s\S]{0,400}translateY\(24px\)[\s\S]{0,400}translateY\(-6px\)[\s\S]{0,400}translateY\(2px\)[\s\S]{0,400}translateY\(0\)/);assert.match(css,/#site-footer\.is-bouncing[\s\S]{0,160}animation:\s*footer-bounce 900ms/);
+  assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*#site-footer\.is-bouncing[\s\S]{0,80}animation:\s*none/);
+});
 
-test("featured covers are four ordered admin-managed slots",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
+test("legacy featured covers seed the first volume while volume management becomes the editor",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),
   readFile(new URL("../drizzle/0004_featured_covers.sql",import.meta.url),"utf8"),
   readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8"),
@@ -158,16 +145,17 @@ test("featured covers are four ordered admin-managed slots",async()=>{const [db,
 ]);
   for(const source of [db,migration]) assert.match(source,/featured_covers/);
   assert.match(migration,/CHECK\(slot BETWEEN 1 AND 4\)/);
-  assert.match(admin,/本期精选/);
+  assert.match(admin,/封面库/);assert.match(admin,/卷管理/);assert.match(admin,/首页代表 4 枚/);assert.doesNotMatch(admin,/保存本期精选/);
   assert.match(admin,/\[0,1,2,3\]\.map/);
-  assert.match(admin,/new Set\(featuredIds\)\.size!==4/);
+  assert.match(admin,/representativeIds/);
   assert.match(featuredRoute,/body\.ids\.length !== 4/);
   assert.match(featuredRoute,/new Set\(ids\)\.size !== 4/);
   assert.match(featuredRoute,/is_published=1/);
   assert.match(candidates,/featured_slot/);
   assert.match(publicQuery,/featuredItems/);
   assert.match(publicQuery,/ORDER BY f\.slot/);
-  assert.match(page,/data\.featuredItems\?\.length === 4/);
+  assert.match(page,/initialFeaturedItems\.length === 4/);
+  assert.doesNotMatch(page,/setFeaturedCovers\(data\.featuredItems/);
   assert.match(page,/featuredCovers\.map/);
 });
 
@@ -189,8 +177,41 @@ test("homepage server rendering uses live public data without seed or initial AP
   assert.match(publicQuery,/WHERE c\.is_published = 1/);
 });
 
-test("featured covers cannot be withdrawn or deleted before replacement",async()=>{const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
-  assert.equal((route.match(/error:"featured_cover"/g)??[]).length,2);
-  assert.match(route,/body\.isPublished===false/);
-  assert.match(route,/DELETE FROM featured_covers|SELECT slot FROM featured_covers/);
+test("current volume representatives and minimum membership protect withdrawal and deletion",async()=>{const route=await readFile(new URL("../app/api/admin/curations/[id]/route.ts",import.meta.url),"utf8");
+  assert.equal((route.match(/error:"current_volume_cover"/g)??[]).length,2);assert.match(route,/body\.isPublished===false/);assert.match(route,/currentRisk\.featured_slot/);assert.match(route,/member_count\)<=4/);
+});
+
+test("saving a volume preserves existing withdrawn members without allowing new withdrawn additions",async()=>{
+  const {validateVolumeMembership}=await import("../lib/volume-membership.ts");
+  const [adminReadRoute,adminSaveRoute]=await Promise.all([
+    readFile(new URL("../app/api/admin/volumes/route.ts",import.meta.url),"utf8"),
+    readFile(new URL("../app/api/admin/volumes/[id]/route.ts",import.meta.url),"utf8"),
+  ]);
+  const publishedIds=["cover-1","cover-2","cover-3","cover-4"];
+  assert.match(adminReadRoute,/includeWithdrawnMembers:true/);
+  assert.match(adminSaveRoute,/SELECT podcast_id FROM volume_members WHERE volume_id=\?/);
+  assert.equal(validateVolumeMembership({memberIds:[...publishedIds,"withdrawn"],representativeIds:publishedIds,publishedIds,existingIds:[...publishedIds,"withdrawn"],requireFourPublished:true}),null);
+  assert.equal(validateVolumeMembership({memberIds:[...publishedIds,"new-withdrawn"],representativeIds:publishedIds,publishedIds,existingIds:publishedIds,requireFourPublished:true}),"published_only");
+  assert.equal(validateVolumeMembership({memberIds:[...publishedIds,"withdrawn"],representativeIds:["cover-1","cover-2","cover-3","withdrawn"],publishedIds,existingIds:[...publishedIds,"withdrawn"],requireFourPublished:true}),"four_required");
+});
+
+test("volumes have stable publish-time numbers, reusable membership, and a current setting",async()=>{const [migration,db,route,query,home,admin]=await Promise.all([
+  readFile(new URL("../drizzle/0005_volumes.sql",import.meta.url),"utf8"),readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),readFile(new URL("../app/api/admin/volumes/[id]/route.ts",import.meta.url),"utf8"),readFile(new URL("../lib/volumes.ts",import.meta.url),"utf8"),readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8")]);
+  for(const source of [migration,db]){assert.match(source,/CREATE TABLE IF NOT EXISTS volumes/);assert.match(source,/CREATE TABLE IF NOT EXISTS volume_members/);assert.match(source,/current_volume_id/);}
+  assert.match(migration,/ROW_NUMBER\(\) OVER \(ORDER BY c\.published_at ASC,c\.sort_order ASC,c\.podcast_id ASC\)/);assert.match(route,/MAX\(volume_number\)/);assert.match(route,/validateVolumeMembership/);assert.match(route,/membershipError/);
+  assert.match(query,/LEFT JOIN published ON published\.podcast_id=vm\.podcast_id/);assert.match(query,/includeWithdrawnMembers/);assert.match(query,/fallbackRepresentatives/);assert.match(home,/initialCurrentVolume\.members\.slice\(0,12\)/);assert.match(home,/全部馆藏/);assert.match(home,/\/volumes\/\$\{volume\.number\}/);
+  assert.match(admin,/新建草稿卷/);assert.match(admin,/发布并设为当前卷/);assert.match(admin,/恢复为往期卷/);
+});
+
+test("homepage uses three accessible top tabs with a non-interactive slot-machine placeholder",async()=>{const [page,server,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/role="tablist"/);assert.match(page,/当期卷/);assert.match(page,/全部馆藏/);assert.match(page,/播客老虎机/);assert.match(page,/role="tabpanel"/);assert.match(page,/aria-selected=\{activeTab===tab\.id\}/);assert.match(page,/ArrowLeft/);assert.match(page,/ArrowRight/);
+  assert.match(page,/PODCAST SLOTS · COMING SOON/);assert.match(page,/功能占位 · 暂未开放/);assert.doesNotMatch(page,/spinSlots|slotResult|开始抽取/);
+  assert.match(server,/searchParams:Promise<\{tab\?:string\}>/);assert.match(server,/initialTab=\{initialTab\}/);assert.match(css,/\.home-tabs button\[aria-selected="true"\]/);assert.match(css,/\[role="tabpanel"\]\[hidden\]\{display:none\}/);
+});
+
+test("current-volume stamps share the archive hover, accent layer, and pressed feedback",async()=>{const [page,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/className="volume-preview-item cover-button"[\s\S]{0,300}className="stamp-shadow"[\s\S]{0,160}className="stamp-perforation"/);
+  assert.match(css,/\.stamp-shadow::after[\s\S]{0,220}background:\s*var\(--accent\)[\s\S]{0,220}opacity:\s*0/);assert.match(css,/\.cover-button:hover \.stamp-shadow::after[\s\S]{0,100}opacity:\s*0\.75/);
+  assert.match(css,/\.cover-button:hover \.stamp-shadow[\s\S]{0,180}translate\(-3px, -4px\) rotate\(-0\.45deg\)/);assert.match(css,/\.cover-button:active \.stamp-shadow[\s\S]{0,120}translate\(0, 1px\) rotate\(0\)/);
+  assert.match(css,/\.cover-card \.stamp-perforation,[\s\S]{0,80}\.volume-preview-item \.stamp-perforation/);assert.doesNotMatch(css,/\.volume-preview-item:hover>\.stamp-perforation/);
 });

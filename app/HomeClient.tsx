@@ -1,23 +1,32 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { CATEGORIES, CATEGORY_LABELS } from "../lib/types";
-import type { Category, Cover } from "../lib/types";
+import type { Category, Cover, Volume } from "../lib/types";
 import CoverFlow from "./CoverFlow";
-import FooterSpiral from "./FooterSpiral";
+import FooterBounce from "./FooterBounce";
 import { SORT_LABELS, sortCovers } from "../lib/cover-sort";
 import type { SortMode } from "../lib/cover-sort";
 
 type Filter = "全部" | Category;
 type ShuffleDirection = "initial" | "next";
+export type HomeTab = "current" | "archive" | "slot";
 type HomeClientProps = {
   initialItems: Cover[];
   initialFeaturedItems: Cover[];
   initialLoadFailed?: boolean;
+  initialCurrentVolume?: Volume | null;
+  initialTab?: HomeTab;
 };
 
 const filters: Filter[] = ["全部", ...CATEGORIES];
 const filterLabels: Record<Filter, string> = { 全部: "ALL", ...CATEGORY_LABELS };
+const homeTabs: Array<{id:HomeTab;label:string;english:string}> = [
+  {id:"current",label:"当期卷",english:"CURRENT VOLUME"},
+  {id:"archive",label:"全部馆藏",english:"THE ARCHIVE"},
+  {id:"slot",label:"播客老虎机",english:"PODCAST SLOTS"},
+];
 
 function shuffleCovers(items: Cover[]) {
   const shuffled = [...items];
@@ -32,11 +41,11 @@ export default function HomeClient({
   initialItems,
   initialFeaturedItems,
   initialLoadFailed = false,
+  initialCurrentVolume = null,
+  initialTab = "current",
 }: HomeClientProps) {
   const [covers, setCovers] = useState<Cover[]>(initialItems);
-  const [featuredCovers, setFeaturedCovers] = useState<Cover[]>(
-    initialFeaturedItems.length === 4 ? initialFeaturedItems : [],
-  );
+  const featuredCovers = initialFeaturedItems.length === 4 ? initialFeaturedItems : [];
   const [loadFailed, setLoadFailed] = useState(initialLoadFailed);
   const [retrying, setRetrying] = useState(false);
   const [query, setQuery] = useState("");
@@ -55,6 +64,23 @@ export default function HomeClient({
   const [shuffleDirection, setShuffleDirection] = useState<ShuffleDirection>("initial");
   const [shuffleKey, setShuffleKey] = useState(0);
   const [flowOpen, setFlowOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<HomeTab>(initialTab);
+
+  const selectTab = (tab: HomeTab) => {
+    setActiveTab(tab);
+    const url = new URL(window.location.href);
+    if (tab === "current") url.searchParams.delete("tab"); else url.searchParams.set("tab", tab);
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  };
+
+  const handleTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    const direction = event.key === "ArrowRight" ? 1 : -1;
+    const next = (index + direction + homeTabs.length) % homeTabs.length;
+    selectTab(homeTabs[next].id);
+    document.getElementById(`home-tab-${homeTabs[next].id}`)?.focus();
+  };
 
   const retryLoad = async () => {
     setRetrying(true);
@@ -67,11 +93,9 @@ export default function HomeClient({
       };
       if (!Array.isArray(data.items)) throw new Error("invalid_covers");
       setCovers(data.items);
-      setFeaturedCovers(data.featuredItems?.length === 4 ? data.featuredItems : []);
       setLoadFailed(false);
     } catch {
       setCovers([]);
-      setFeaturedCovers([]);
       setLoadFailed(true);
     } finally {
       setRetrying(false);
@@ -175,15 +199,14 @@ export default function HomeClient({
   return (
     <main>
       <header className="site-header">
-        <a className="wordmark" href="#top" aria-label="小宇宙集邮册首页">
+        <Link className="wordmark" href="/" aria-label="小宇宙集邮册首页">
           <span className="wordmark-mark">集</span>
           <span>小宇宙集邮册</span>
-        </a>
-        <nav aria-label="主导航">
-          <a href="#collection">全册</a>
-          <a href="#about">关于</a>
+        </Link>
+        <nav className="home-tabs" aria-label="首页内容" role="tablist">
+          {homeTabs.map((tab,index)=><button id={`home-tab-${tab.id}`} key={tab.id} type="button" role="tab" aria-selected={activeTab===tab.id} aria-controls={`home-panel-${tab.id}`} tabIndex={activeTab===tab.id?0:-1} onClick={()=>selectTab(tab.id)} onKeyDown={(event)=>handleTabKeyDown(event,index)}><span>{tab.label}</span><i>{tab.english}</i></button>)}
         </nav>
-        <div className="header-actions">
+        <div className="header-actions" hidden={activeTab!=="archive"}>
           <button className="outline-button flow-button" onClick={openCoverFlow} disabled={!covers.length}>
             封面流
           </button>
@@ -198,6 +221,7 @@ export default function HomeClient({
         </div>
       </header>
 
+      <div id="home-panel-current" role="tabpanel" aria-labelledby="home-tab-current" hidden={activeTab!=="current"}>
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="eyebrow">XYZ STAMP ALBUM · 2026</p>
@@ -208,18 +232,16 @@ export default function HomeClient({
             收录小宇宙上那些让人眼前一亮，想要多看几眼的播客封面。我相信好设计会像主播们的嬉笑怒骂一样，成为我们穿越回到某个时间点的独特印记。
           </p>
           <div className="hero-actions">
-            <a className="primary-button" href="#collection">
-              开始翻阅 <span aria-hidden="true">↓</span>
-            </a>
+            <button className="primary-button" type="button" onClick={()=>selectTab("archive")}>浏览全部馆藏 <span aria-hidden="true">→</span></button>
             <span className="archive-count">
               <b>{covers.length}</b> 枚已入册
             </span>
           </div>
         </div>
-        {featuredCovers.length === 4 && <div className="hero-album" aria-label="集邮册内页预览">
+        {featuredCovers.length === 4 && <div className="hero-album" aria-label="当前卷代表封面">
           <div className="album-note">
-            <span>本期精选</span>
-            <b>VOL. 01</b>
+            <span>{initialCurrentVolume?.title ?? "本期精选"}</span>
+            <b>{initialCurrentVolume?.number ? `VOL. ${String(initialCurrentVolume.number).padStart(2,"0")}` : "VOL. 01"}</b>
           </div>
           <div className="album-page">
             {featuredCovers.map((cover) => (
@@ -245,14 +267,26 @@ export default function HomeClient({
         </div>}
       </section>
 
-      <section className="collection" id="collection">
+      {initialCurrentVolume && <section className="current-volume" id="current-volume">
+        <div className="section-heading volume-heading">
+          <div><p className="eyebrow">CURRENT VOLUME · {initialCurrentVolume.publishedAt ? new Date(initialCurrentVolume.publishedAt).getFullYear() : ""}</p><h2>{initialCurrentVolume.title}</h2></div>
+          <p>{initialCurrentVolume.introduction}</p>
+        </div>
+        <div className="volume-preview-grid">
+          {initialCurrentVolume.members.slice(0,12).map((cover)=><button type="button" className="volume-preview-item cover-button" key={cover.id} onClick={()=>openDetail(cover)} aria-label={`查看 ${cover.title} 封面详情`} style={{"--accent":cover.accent} as React.CSSProperties}><span className="stamp-shadow"><span className="stamp-perforation"><img src={cover.image} alt={`${cover.title}节目封面`}/></span></span><span className="volume-preview-caption"><b>{cover.issue}</b>{cover.title}</span></button>)}
+        </div>
+        <Link className="outline-button volume-link" href={`/volumes/${initialCurrentVolume.number}`}>查看完整本卷</Link>
+      </section>}
+      </div>
+
+      <section className="collection" id="home-panel-archive" role="tabpanel" aria-labelledby="home-tab-archive" hidden={activeTab!=="archive"}>
         <div className="section-heading">
           <div>
-            <p className="eyebrow">THE ALBUM</p>
-            <h2>全册</h2>
+            <p className="eyebrow">THE ARCHIVE</p>
+            <h2>全部馆藏</h2>
           </div>
           <p>
-            本册绝非排行榜，只想要把编者眼中的视觉之美带给大家。
+            馆藏绝非排行榜，只想要把编者眼中的视觉之美带给大家。
             <br />
             欢迎按你喜欢的设计语言或颜色翻阅，并跳转节目同步收听。
             <br />
@@ -381,6 +415,11 @@ export default function HomeClient({
         )}
       </section>
 
+      <section className="slot-placeholder" id="home-panel-slot" role="tabpanel" aria-labelledby="home-tab-slot" hidden={activeTab!=="slot"}>
+        <div className="slot-placeholder-copy"><p className="eyebrow">PODCAST SLOTS · COMING SOON</p><h2>播客老虎机</h2><p>下一种发现播客的方式正在准备中。</p><span>功能占位 · 暂未开放</span></div>
+        <div className="slot-machine-placeholder" aria-hidden="true"><div><span>播</span><span>客</span><span>集</span></div><b>COMING SOON</b></div>
+      </section>
+
       <section className="manifesto" id="about">
         <div className="manifesto-number">{covers.length.toString().padStart(3, "0")}</div>
         <div>
@@ -408,31 +447,12 @@ export default function HomeClient({
           <b>小宇宙集邮册</b>
           <p>一份关于中文播客封面的民间观察</p>
         </div>
-        <div className="footer-contributor">
-          <span>CONTRIBUTOR</span>
-          <div className="contributor-list">
-            <div className="contributor-person">
-              <a href="https://okjk.co/COXq8E" target="_blank" rel="noreferrer">花卷</a>
-              <span className="contributor-avatar" aria-hidden="true" />
-            </div>
-            <div className="contributor-person">
-              <a href="https://weibo.com/u/6196101244" target="_blank" rel="noreferrer">千寻</a>
-              <span className="contributor-avatar" aria-hidden="true" />
-            </div>
-            <div className="contributor-person">
-              <a href="#" title="链接待补" onClick={(event) => event.preventDefault()}>Kaia</a>
-              <span className="contributor-avatar" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
         <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           从头回看 ↑
         </button>
       </footer>
 
-      <section className="footer-easter-egg" aria-hidden="true">
-        <FooterSpiral />
-      </section>
+      <FooterBounce />
 
       {flowOpen && (
         <CoverFlow
@@ -472,6 +492,7 @@ export default function HomeClient({
                 aria-live={randomMode ? "polite" : undefined}
               >
                 <p className="eyebrow">{selected.issue} · {selected.year}</p>
+                {!!selected.volumes?.length && <div className="detail-volumes">收录于 {selected.volumes.map((volume,index)=><span key={volume.number}>{index>0?"、":""}<Link href={`/volumes/${volume.number}`}>VOL. {String(volume.number).padStart(2,"0")} {volume.title}</Link></span>)}</div>}
                 <h2 id="modal-title">{selected.title}</h2>
                 <p className="modal-author">{selected.author}</p>
                 <p className="modal-note">{selected.note}</p>
