@@ -1,5 +1,5 @@
 import { requireAdminApi } from "../../../../../lib/auth";
-import { ensureDatabase } from "../../../../../lib/db";
+import { database } from "../../../../../lib/db";
 import { validateVolumeMembership } from "../../../../../lib/volume-membership";
 
 type Body={title?:string;introduction?:string;memberIds?:unknown;representativeIds?:unknown;action?:"save"|"publish"|"set-current"|"hide"|"restore"};
@@ -7,7 +7,7 @@ const validMemberIds=(value:unknown)=>Array.isArray(value)&&value.every((id)=>ty
 const validRepresentativeSlots=(value:unknown)=>Array.isArray(value)&&value.length<=4&&value.every((id)=>id===""||(typeof id==="string"&&/^[a-f0-9]{24}$/.test(id)));
 
 export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}){
-  const auth=await requireAdminApi();if(!auth.ok)return auth.response;const {id}=await params;const body=await request.json() as Body;const db=await ensureDatabase();
+  const auth=await requireAdminApi();if(!auth.ok)return auth.response;const {id}=await params;const body=await request.json() as Body;const db=database();
   const volume=await db.prepare(`SELECT * FROM volumes WHERE id=?`).bind(id).first<Record<string,unknown>>();if(!volume)return Response.json({error:"not_found"},{status:404});
   const action=body.action??"save";const title=body.title?.trim()??String(volume.title);const introduction=body.introduction?.trim()??String(volume.introduction??"");
   if(!["save","publish","set-current","hide","restore"].includes(action))return Response.json({error:"invalid_action"},{status:400});
@@ -27,4 +27,4 @@ export async function PUT(request:Request,{params}:{params:Promise<{id:string}>}
   await db.batch(statements);return Response.json({ok:true});
 }
 
-export async function DELETE(_request:Request,{params}:{params:Promise<{id:string}>}){const auth=await requireAdminApi();if(!auth.ok)return auth.response;const {id}=await params;const db=await ensureDatabase();const volume=await db.prepare(`SELECT status FROM volumes WHERE id=?`).bind(id).first<{status:string}>();if(!volume)return Response.json({error:"not_found"},{status:404});if(volume.status!=="draft")return Response.json({error:"published_volume"},{status:409});await db.batch([db.prepare(`DELETE FROM volume_members WHERE volume_id=?`).bind(id),db.prepare(`DELETE FROM volumes WHERE id=?`).bind(id)]);return Response.json({ok:true});}
+export async function DELETE(_request:Request,{params}:{params:Promise<{id:string}>}){const auth=await requireAdminApi();if(!auth.ok)return auth.response;const {id}=await params;const db=database();const volume=await db.prepare(`SELECT status FROM volumes WHERE id=?`).bind(id).first<{status:string}>();if(!volume)return Response.json({error:"not_found"},{status:404});if(volume.status!=="draft")return Response.json({error:"published_volume"},{status:409});await db.batch([db.prepare(`DELETE FROM volume_members WHERE volume_id=?`).bind(id),db.prepare(`DELETE FROM volumes WHERE id=?`).bind(id)]);return Response.json({ok:true});}

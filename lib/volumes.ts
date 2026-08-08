@@ -1,4 +1,4 @@
-import { ensureDatabase } from "./db";
+import { database } from "./db";
 import { isCategory, type Cover, type Volume } from "./types";
 
 type Row = Record<string, unknown>;
@@ -17,10 +17,11 @@ function coverFromRow(row: Row): Cover | null {
 }
 
 export async function readVolumes(options: { includeHidden?: boolean; includeDrafts?: boolean; preserveRepresentativeSlots?: boolean; includeWithdrawnMembers?: boolean } = {}): Promise<Volume[]> {
-  const db = await ensureDatabase();
+  const db = database();
   const conditions = [options.includeDrafts ? "1=1" : "v.status='published'", options.includeHidden ? "1=1" : "v.is_visible=1"];
-  const volumes = await db.prepare(`SELECT v.*,s.value AS current_id FROM volumes v LEFT JOIN site_settings s ON s.key='current_volume_id' WHERE ${conditions.join(" AND ")} ORDER BY COALESCE(v.volume_number,999999) DESC,v.created_at DESC`).all<Row>();
-  const members = await db.prepare(`WITH published AS (
+  const [volumes, members] = await Promise.all([
+    db.prepare(`SELECT v.*,s.value AS current_id FROM volumes v LEFT JOIN site_settings s ON s.key='current_volume_id' WHERE ${conditions.join(" AND ")} ORDER BY COALESCE(v.volume_number,999999) DESC,v.created_at DESC`).all<Row>(),
+    db.prepare(`WITH published AS (
     SELECT podcast_id,ROW_NUMBER() OVER (ORDER BY published_at ASC,sort_order ASC,podcast_id ASC) AS album_number
     FROM curations WHERE is_published=1
   ) SELECT vm.volume_id,vm.position,vm.featured_slot,p.id,p.title,p.author,p.url,p.discovered_at,
@@ -30,7 +31,8 @@ export async function readVolumes(options: { includeHidden?: boolean; includeDra
     JOIN podcasts p ON p.id=vm.podcast_id JOIN podcast_images i ON i.podcast_id=p.id
     LEFT JOIN published ON published.podcast_id=vm.podcast_id
     WHERE ${options.includeWithdrawnMembers ? "1=1" : "c.is_published=1"}
-    ORDER BY vm.volume_id,vm.position`).all<Row>();
+    ORDER BY vm.volume_id,vm.position`).all<Row>(),
+  ]);
   const byVolume = new Map<string, Row[]>();
   for (const row of members.results ?? []) byVolume.set(String(row.volume_id), [...(byVolume.get(String(row.volume_id)) ?? []), row]);
   return (volumes.results ?? []).map((row) => {

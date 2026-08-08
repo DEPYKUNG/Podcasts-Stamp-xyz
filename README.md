@@ -64,15 +64,15 @@ npm test
 npm run lint
 ```
 
-本地未注入 ChatGPT 身份头时，公开页仍可使用；`/admin` 会进入登录流程。D1 不可用时，公开页自动回退到原 12 个种子精选，不会出现空册。
+本地未注入 ChatGPT 身份头时，公开页仍可使用；`/admin` 会进入登录流程。本地 D1 需先应用 `drizzle/` 中的迁移。D1 不可用时，公开页显示明确的重试状态，不会把源码种子误当成线上数据。
 
 ## 分类迁移 · Category migration
 
 分类维度已从题材（文化 / 生活 / 社会 / 叙事）改为设计语言（字体为主 / 图形符号 / 插画手绘 / 影像人像）。取值统一定义在 `lib/types.ts` 的 `CATEGORIES`，公开页、后台下拉与两个写接口的校验都引用它。
 
-存量 D1 数据的迁移由 `lib/db.ts` 的 `migrateLegacyCategories()` 在 `ensureDatabase()` 中幂等执行：12 条种子按新归类精确改写，其余仍持旧值的记录兜底为「字体为主」，需在 `/admin` 逐条复核。`drizzle/0002_stamp_design_categories.sql` 是等价的手工 SQL，可直接对生产库执行。
+存量 D1 数据的迁移统一由 `drizzle/` 中的版本化 SQL 在部署时执行。`drizzle/0002_stamp_design_categories.sql` 会精确改写 12 条原始记录，其余仍持旧值的记录兜底为「字体为主」，需在 `/admin` 逐条复核。公开页面和 API 只读取已迁移的数据库，不再在每次请求中建表、写入种子或重复执行迁移检查。
 
-Without local ChatGPT identity headers, the public page still works and `/admin` enters sign-in. If D1 is unavailable, the public page falls back to the original twelve curated seeds instead of rendering an empty archive.
+Without local ChatGPT identity headers, the public page still works and `/admin` enters sign-in. Apply the versioned `drizzle/` migrations to local D1 first. If D1 is unavailable, the public page renders an explicit retry state instead of exposing source seeds as live data.
 
 ## 来源与权利 · Source and rights
 

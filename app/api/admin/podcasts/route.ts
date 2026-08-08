@@ -1,5 +1,5 @@
 import { requireAdminApi } from "../../../../lib/auth";
-import { ensureDatabase } from "../../../../lib/db";
+import { database } from "../../../../lib/db";
 import { verifyRemoteCoverUrl } from "../../../../lib/cover-url";
 import { extractPodcastId } from "../../../../lib/xiaoyuzhou";
 import { isCategory } from "../../../../lib/types";
@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   const designNote=body.designNote?.trim() || "";
   if(designNote.length>2_000) return Response.json({error:"invalid_curation_text"},{status:400});
   const isPublished=body.isPublished !== false; const url=`https://www.xiaoyuzhoufm.com/podcast/${id}`;
-  const db=await ensureDatabase(); const now=new Date().toISOString();
+  const db=database(); const now=new Date().toISOString();
   await db.batch([
     db.prepare(`INSERT INTO podcasts(id,title,author,description,category,url,discovered_at,refreshed_at,status) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,author=excluded.author,description=excluded.description,category=excluded.category,url=excluded.url,refreshed_at=excluded.refreshed_at,status=excluded.status`).bind(id,title,author,description,body.category,url,now,now,isPublished?"published":"candidate"),
     db.prepare(`INSERT INTO podcast_images(podcast_id,url,source_type,width,height,format,verified_at,is_valid) VALUES(?,?,?,?,?,?,?,1) ON CONFLICT(podcast_id) DO UPDATE SET url=excluded.url,source_type=excluded.source_type,width=excluded.width,height=excluded.height,format=excluded.format,verified_at=excluded.verified_at,is_valid=1`).bind(id,imageUrl,"admin_url",null,null,imageCheck.contentType.replace(/^image\//,""),now),

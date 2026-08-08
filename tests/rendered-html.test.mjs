@@ -73,12 +73,17 @@ test("homepage HTML directly contains current published database content without
       const origin = new URL(response.url).origin;
       const archiveHtml = await (await fetch(`${origin}/?tab=archive`, { headers: { accept: "text/html" } })).text();
       const slotHtml = await (await fetch(`${origin}/?tab=slot`, { headers: { accept: "text/html" } })).text();
+      const volumeResponse = await fetch(`${origin}/volumes/1`, { headers: { accept: "text/html" } });
+      const volumeHtml = await volumeResponse.text();
       assert.match(html, /id="home-tab-current"[^>]*aria-selected="true"/);
       assert.match(html, /id="home-panel-archive"[^>]*hidden/);
       assert.match(archiveHtml, /id="home-tab-archive"[^>]*aria-selected="true"/);
       assert.match(archiveHtml, /id="home-panel-current"[^>]*hidden/);
       assert.match(slotHtml, /id="home-tab-slot"[^>]*aria-selected="true"/);
       assert.match(slotHtml, /id="home-panel-slot"[^>]*role="tabpanel"[^>]*aria-labelledby="home-tab-slot"/);
+      assert.equal(volumeResponse.status, 200);
+      assert.match(volumeHtml, /数据库当前卷/);
+      assert.match(volumeHtml, /数据库当前封面/);
     });
   } finally {
     await rm(state, { recursive: true, force: true });
