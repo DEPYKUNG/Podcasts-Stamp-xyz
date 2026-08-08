@@ -41,7 +41,8 @@ export async function queryPublicCovers(
   const pagination = query.limit === undefined ? "" : "LIMIT ? OFFSET ?";
   const paginationBinds = query.limit === undefined ? [] : [query.limit, query.offset ?? 0];
 
-  const result = await db.prepare(`WITH published AS (
+  const [result, featuredResult] = await Promise.all([
+    db.prepare(`WITH published AS (
     SELECT p.id,p.title,p.author,p.url,c.category,c.design_note AS note,c.accent,c.published_at,i.url AS image,
       ROW_NUMBER() OVER (ORDER BY c.published_at ASC, c.sort_order ASC, p.id ASC) AS album_number
     FROM curations c
@@ -53,9 +54,9 @@ export async function queryPublicCovers(
     printf('NO. %03d', album_number) AS issue
   FROM published ${where}
   ORDER BY album_number
-  ${pagination}`).bind(...binds, ...paginationBinds).all<PublicCoverRow>();
+  ${pagination}`).bind(...binds, ...paginationBinds).all<PublicCoverRow>(),
 
-  const featuredResult = await db.prepare(`WITH published AS (
+    db.prepare(`WITH published AS (
     SELECT p.id,p.title,p.author,p.url,c.category,c.design_note AS note,c.accent,c.published_at,i.url AS image,
       ROW_NUMBER() OVER (ORDER BY c.published_at ASC, c.sort_order ASC, p.id ASC) AS album_number
     FROM curations c
@@ -66,7 +67,8 @@ export async function queryPublicCovers(
   SELECT p.id,p.title,p.author,p.url,p.category,p.note,p.accent,p.published_at,p.image,
     printf('NO. %03d',p.album_number) AS issue
   FROM featured_covers f JOIN published p ON p.id=f.podcast_id
-  ORDER BY f.slot`).all<PublicCoverRow>();
+  ORDER BY f.slot`).all<PublicCoverRow>(),
+  ]);
 
   const items = (result.results ?? []).map((row) => toCover(row, dependencies)).filter((item): item is Cover => item !== null);
   const featuredCandidates = (featuredResult.results ?? []).map((row) => toCover(row, dependencies)).filter((item): item is Cover => item !== null);

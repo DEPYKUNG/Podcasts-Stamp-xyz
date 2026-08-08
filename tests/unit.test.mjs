@@ -28,9 +28,8 @@ test("site is named consistently as 小宇宙集邮册",async()=>{const page=awa
   assert.match(page,/<span>小宇宙集邮册<\/span>/);
   assert.match(page,/<b>小宇宙集邮册<\/b>/);
   for(const source of [page,layout]) assert.doesNotMatch(source,/节目封面邮局|封面邮册|我的邮册|我的贴册|我的收藏|我的册子/);});
-test("legacy category values are migrated for existing D1 rows",async()=>{const db=await readFile(new URL("../lib/db.ts",import.meta.url),"utf8");const migration=await readFile(new URL("../drizzle/0002_stamp_design_categories.sql",import.meta.url),"utf8");
-  assert.match(db,/export async function migrateLegacyCategories/);
-  assert.match(db,/await migrateLegacyCategories\(db\)/);
+test("legacy category values are migrated by versioned deployment SQL",async()=>{const db=await readFile(new URL("../lib/db.ts",import.meta.url),"utf8");const migration=await readFile(new URL("../drizzle/0002_stamp_design_categories.sql",import.meta.url),"utf8");
+  assert.doesNotMatch(db,/migrateLegacyCategories|CREATE TABLE|seedCovers/);
   assert.match(migration,/UPDATE curations SET category = '影像人像'/);
   assert.match(migration,/WHERE category IN \('文化','生活','社会','叙事'\)/);});
 test("admin token login is a second channel with hardened cookie flags",async()=>{const session=await readFile(new URL("../lib/admin-session.ts",import.meta.url),"utf8");const auth=await readFile(new URL("../lib/auth.ts",import.meta.url),"utf8");const login=await readFile(new URL("../app/admin/login/route.ts",import.meta.url),"utf8");const logout=await readFile(new URL("../app/admin/logout/route.ts",import.meta.url),"utf8");const page=await readFile(new URL("../app/admin/page.tsx",import.meta.url),"utf8");
@@ -134,8 +133,7 @@ test("footer keeps a repeatable bounce without rendering easter-egg artwork",asy
   assert.match(css,/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*#site-footer\.is-bouncing[\s\S]{0,80}animation:\s*none/);
 });
 
-test("legacy featured covers seed the first volume while volume management becomes the editor",async()=>{const [db,migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
-  readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),
+test("legacy featured covers migration seeds the first volume while volume management becomes the editor",async()=>{const [migration,admin,featuredRoute,candidates,publicQuery,page]=await Promise.all([
   readFile(new URL("../drizzle/0004_featured_covers.sql",import.meta.url),"utf8"),
   readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8"),
   readFile(new URL("../app/api/admin/featured/route.ts",import.meta.url),"utf8"),
@@ -143,7 +141,7 @@ test("legacy featured covers seed the first volume while volume management becom
   readFile(new URL("../lib/public-cover-query.ts",import.meta.url),"utf8"),
   readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),
 ]);
-  for(const source of [db,migration]) assert.match(source,/featured_covers/);
+  assert.match(migration,/featured_covers/);
   assert.match(migration,/CHECK\(slot BETWEEN 1 AND 4\)/);
   assert.match(admin,/封面库/);assert.match(admin,/卷管理/);assert.match(admin,/首页代表 4 枚/);assert.doesNotMatch(admin,/保存本期精选/);
   assert.match(admin,/\[0,1,2,3\]\.map/);
@@ -195,12 +193,20 @@ test("saving a volume preserves existing withdrawn members without allowing new 
   assert.equal(validateVolumeMembership({memberIds:[...publishedIds,"withdrawn"],representativeIds:["cover-1","cover-2","cover-3","withdrawn"],publishedIds,existingIds:[...publishedIds,"withdrawn"],requireFourPublished:true}),"four_required");
 });
 
-test("volumes have stable publish-time numbers, reusable membership, and a current setting",async()=>{const [migration,db,route,query,home,admin]=await Promise.all([
-  readFile(new URL("../drizzle/0005_volumes.sql",import.meta.url),"utf8"),readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),readFile(new URL("../app/api/admin/volumes/[id]/route.ts",import.meta.url),"utf8"),readFile(new URL("../lib/volumes.ts",import.meta.url),"utf8"),readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8")]);
-  for(const source of [migration,db]){assert.match(source,/CREATE TABLE IF NOT EXISTS volumes/);assert.match(source,/CREATE TABLE IF NOT EXISTS volume_members/);assert.match(source,/current_volume_id/);}
+test("volumes have stable publish-time numbers, reusable membership, and a current setting",async()=>{const [migration,route,query,home,admin]=await Promise.all([
+  readFile(new URL("../drizzle/0005_volumes.sql",import.meta.url),"utf8"),readFile(new URL("../app/api/admin/volumes/[id]/route.ts",import.meta.url),"utf8"),readFile(new URL("../lib/volumes.ts",import.meta.url),"utf8"),readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/admin/AdminDashboard.tsx",import.meta.url),"utf8")]);
+  assert.match(migration,/CREATE TABLE IF NOT EXISTS volumes/);assert.match(migration,/CREATE TABLE IF NOT EXISTS volume_members/);assert.match(migration,/current_volume_id/);
   assert.match(migration,/ROW_NUMBER\(\) OVER \(ORDER BY c\.published_at ASC,c\.sort_order ASC,c\.podcast_id ASC\)/);assert.match(route,/MAX\(volume_number\)/);assert.match(route,/validateVolumeMembership/);assert.match(route,/membershipError/);
   assert.match(query,/LEFT JOIN published ON published\.podcast_id=vm\.podcast_id/);assert.match(query,/includeWithdrawnMembers/);assert.match(query,/fallbackRepresentatives/);assert.match(home,/initialCurrentVolume\.members\.slice\(0,12\)/);assert.match(home,/全部馆藏/);assert.match(home,/\/volumes\/\$\{volume\.number\}/);
   assert.match(admin,/新建草稿卷/);assert.match(admin,/发布并设为当前卷/);assert.match(admin,/恢复为往期卷/);
+});
+
+test("public navigation never runs schema or seed writes and reuses volume reads",async()=>{const [db,publicCovers,volumes,detailPage]=await Promise.all([
+  readFile(new URL("../lib/db.ts",import.meta.url),"utf8"),readFile(new URL("../lib/public-covers.ts",import.meta.url),"utf8"),readFile(new URL("../lib/volumes.ts",import.meta.url),"utf8"),readFile(new URL("../app/volumes/[number]/page.tsx",import.meta.url),"utf8")]);
+  assert.doesNotMatch(db,/ensureDatabase|CREATE TABLE|INSERT INTO podcasts|seedCovers/);
+  assert.match(publicCovers,/const db = database\(\)/);assert.doesNotMatch(publicCovers,/ensureDatabase/);
+  assert.match(volumes,/const db = database\(\)/);assert.match(volumes,/Promise\.all/);assert.doesNotMatch(volumes,/ensureDatabase/);
+  assert.match(detailPage,/cache\(\(\) => readVolumes\(\)\)/);assert.equal((detailPage.match(/await readPageVolumes\(\)/g)??[]).length,2);assert.doesNotMatch(detailPage,/Promise\.all\(\[readVolumeByNumber/);
 });
 
 test("homepage uses three accessible top tabs with a non-interactive slot-machine placeholder",async()=>{const [page,server,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
