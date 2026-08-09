@@ -104,7 +104,7 @@ test("database failure renders an explicit retry state and never exposes seed co
       const html = await response.text();
       assert.match(html, /内容暂时无法读取/);
       assert.match(html, /重新读取/);
-      assert.match(html, /没有展示旧封面/);
+      assert.match(html, /当前馆藏没有成功载入/);
       assert.doesNotMatch(html, /数据库当前封面|正面连接|小豆园子|小天章/);
     });
   } finally {

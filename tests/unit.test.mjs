@@ -23,11 +23,15 @@ test("categories describe design language and come from one shared source",async
   assert.equal((covers.match(/"图形符号"/g)??[]).length,3);
   assert.equal((covers.match(/"插画手绘"/g)??[]).length,3);
   assert.equal((covers.match(/"影像人像"/g)??[]).length,1);});
-test("site is named consistently as 小宇宙集邮册",async()=>{const page=await readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8");const layout=await readFile(new URL("../app/layout.tsx",import.meta.url),"utf8");
-  assert.match(layout,/title: "小宇宙集邮册｜/);
-  assert.match(page,/<span>小宇宙集邮册<\/span>/);
-  assert.match(page,/<b>小宇宙集邮册<\/b>/);
+test("site is named consistently as 播客集邮册",async()=>{const page=await readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8");const layout=await readFile(new URL("../app/layout.tsx",import.meta.url),"utf8");
+  assert.match(layout,/title: "播客集邮册｜/);
+  assert.match(page,/<span>播客集邮册<\/span>/);
+  assert.match(page,/<b>播客集邮册<\/b>/);
+  assert.doesNotMatch(page,/XYZ STAMP ALBUM|小宇宙集邮册/);
   for(const source of [page,layout]) assert.doesNotMatch(source,/节目封面邮局|封面邮册|我的邮册|我的贴册|我的收藏|我的册子/);});
+test("the default first-volume copy migrates without overwriting edited introductions",async()=>{const migration=await readFile(new URL("../drizzle/0006_podcast_stamp_album_copy.sql",import.meta.url),"utf8");
+  assert.match(migration,/SET introduction = '收录中文播客里那些让人眼前一亮、值得多看几眼的封面。'/);
+  assert.match(migration,/WHERE introduction = '收录小宇宙上那些让人眼前一亮，想要多看几眼的播客封面。'/);});
 test("legacy category values are migrated by versioned deployment SQL",async()=>{const db=await readFile(new URL("../lib/db.ts",import.meta.url),"utf8");const migration=await readFile(new URL("../drizzle/0002_stamp_design_categories.sql",import.meta.url),"utf8");
   assert.doesNotMatch(db,/migrateLegacyCategories|CREATE TABLE|seedCovers/);
   assert.match(migration,/UPDATE curations SET category = '影像人像'/);
@@ -211,7 +215,7 @@ test("public navigation never runs schema or seed writes and reuses volume reads
 
 test("homepage uses three accessible top tabs with a non-interactive slot-machine placeholder",async()=>{const [page,server,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/page.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
   assert.match(page,/role="tablist"/);assert.match(page,/当期卷/);assert.match(page,/全部馆藏/);assert.match(page,/播客老虎机/);assert.match(page,/role="tabpanel"/);assert.match(page,/aria-selected=\{activeTab===tab\.id\}/);assert.match(page,/ArrowLeft/);assert.match(page,/ArrowRight/);
-  assert.match(page,/PODCAST SLOTS · COMING SOON/);assert.match(page,/功能占位 · 暂未开放/);assert.doesNotMatch(page,/spinSlots|slotResult|开始抽取/);
+  assert.match(page,/PODCAST SLOTS · COMING SOON/);assert.match(page,/即将开放/);assert.doesNotMatch(page,/spinSlots|slotResult|开始抽取/);
   assert.match(server,/searchParams:Promise<\{tab\?:string\}>/);assert.match(server,/initialTab=\{initialTab\}/);assert.match(css,/\.home-tabs button\[aria-selected="true"\]/);assert.match(css,/\[role="tabpanel"\]\[hidden\]\{display:none\}/);
 });
 

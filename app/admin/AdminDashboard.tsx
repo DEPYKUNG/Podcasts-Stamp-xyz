@@ -58,7 +58,7 @@ export default function AdminDashboard({viaCookie=false}:{viaCookie?:boolean}){
   };
 
   return <main className="admin-shell">
-    <header className="admin-header"><div><p className="eyebrow">PRIVATE DESK</p><h1>集邮册管理台</h1></div><a href="/admin/logout">{viaCookie?"退出（密钥登录）":"退出"}</a></header>
+    <header className="admin-header"><div><p className="eyebrow">PRIVATE DESK</p><h1>播客集邮册管理台</h1></div><a href="/admin/logout">{viaCookie?"退出（密钥登录）":"退出"}</a></header>
     <nav className="admin-desk-tabs" aria-label="后台管理范围"><button className={desk==="covers"?"active":""} onClick={()=>setDesk("covers")}>封面库</button><button className={desk==="volumes"?"active":""} onClick={()=>setDesk("volumes")}>卷管理</button></nav>
 
     {desk==="covers"&&<>

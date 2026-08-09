@@ -199,9 +199,9 @@ export default function HomeClient({
   return (
     <main>
       <header className="site-header">
-        <Link className="wordmark" href="/" aria-label="小宇宙集邮册首页">
+        <Link className="wordmark" href="/" aria-label="播客集邮册首页">
           <span className="wordmark-mark">集</span>
-          <span>小宇宙集邮册</span>
+          <span>播客集邮册</span>
         </Link>
         <nav className="home-tabs" aria-label="首页内容" role="tablist">
           {homeTabs.map((tab,index)=><button id={`home-tab-${tab.id}`} key={tab.id} type="button" role="tab" aria-selected={activeTab===tab.id} aria-controls={`home-panel-${tab.id}`} tabIndex={activeTab===tab.id?0:-1} onClick={()=>selectTab(tab.id)} onKeyDown={(event)=>handleTabKeyDown(event,index)}><span>{tab.label}</span><i>{tab.english}</i></button>)}
@@ -224,12 +224,12 @@ export default function HomeClient({
       <div id="home-panel-current" role="tabpanel" aria-labelledby="home-tab-current" hidden={activeTab!=="current"}>
       <section className="hero" id="top">
         <div className="hero-copy">
-          <p className="eyebrow">XYZ STAMP ALBUM · 2026</p>
+          <p className="eyebrow">PODCAST STAMP ALBUM · 2026</p>
           <h1>
-            播客不只是声音的艺术，<span>表达的巧思也藏在封面里</span>，做成邮票收藏起来吧。
+            在声音开始之前，<span>先收藏一张值得多看一眼的封面。</span>
           </h1>
           <p className="hero-intro">
-            收录小宇宙上那些让人眼前一亮，想要多看几眼的播客封面。我相信好设计会像主播们的嬉笑怒骂一样，成为我们穿越回到某个时间点的独特印记。
+            播客集邮册持续收录中文播客里令人眼前一亮的封面。把字体、构图、色彩和想象力做成一枚枚邮票，也为每次相遇留下视觉印记。
           </p>
           <div className="hero-actions">
             <button className="primary-button" type="button" onClick={()=>selectTab("archive")}>浏览全部馆藏 <span aria-hidden="true">→</span></button>
@@ -286,11 +286,11 @@ export default function HomeClient({
             <h2>全部馆藏</h2>
           </div>
           <p>
-            馆藏绝非排行榜，只想要把编者眼中的视觉之美带给大家。
+            这里不是排行榜，而是一份持续生长的播客封面收藏。
             <br />
-            欢迎按你喜欢的设计语言或颜色翻阅，并跳转节目同步收听。
+            按设计语言翻阅，找到喜欢的封面，再去听听它背后的声音。
             <br />
-            拥有好设计的播客，一定不会难听！
+            每一次收录，都是编者对好设计的一次独立判断。
           </p>
         </div>
 
@@ -340,7 +340,7 @@ export default function HomeClient({
           <div className="empty-state load-error" role="alert">
             <span>暂</span>
             <h3>内容暂时无法读取</h3>
-            <p>没有展示旧封面。请稍后重试，读取当前已发布内容。</p>
+            <p>当前馆藏没有成功载入，请稍后重新读取。</p>
             <button type="button" onClick={retryLoad} disabled={retrying}>
               {retrying ? "正在重试…" : "重新读取"}
             </button>
@@ -416,22 +416,22 @@ export default function HomeClient({
       </section>
 
       <section className="slot-placeholder" id="home-panel-slot" role="tabpanel" aria-labelledby="home-tab-slot" hidden={activeTab!=="slot"}>
-        <div className="slot-placeholder-copy"><p className="eyebrow">PODCAST SLOTS · COMING SOON</p><h2>播客老虎机</h2><p>下一种发现播客的方式正在准备中。</p><span>功能占位 · 暂未开放</span></div>
+        <div className="slot-placeholder-copy"><p className="eyebrow">PODCAST SLOTS · COMING SOON</p><h2>播客老虎机</h2><p>让偶然替你翻开下一张封面。新的发现方式正在准备中。</p><span>即将开放</span></div>
         <div className="slot-machine-placeholder" aria-hidden="true"><div><span>播</span><span>客</span><span>集</span></div><b>COMING SOON</b></div>
       </section>
 
       <section className="manifesto" id="about">
         <div className="manifesto-number">{covers.length.toString().padStart(3, "0")}</div>
         <div>
-          <p className="eyebrow">DESIGN VALUES IN PODCASTS AS WELL</p>
+          <p className="eyebrow">PODCASTS DESERVE GOOD DESIGN</p>
           <h2>封面是声音被听见之前，先发生的相遇。</h2>
         </div>
         <div className="manifesto-body">
           <p>
-            好看不存在标准，但一定有基准线。我想要在探寻中文播客的路上，不落下设计这重要的一环。如何用一张方图表达自己的无数种可能，令我好奇、令我着迷。
+            好看没有唯一标准，但值得被认真讨论。探索中文播客时，我不想略过设计这一环：一张方形图片如何容纳节目的气质、议题和想象，始终令我好奇。
           </p>
           <p>
-            如果说这个时代品味至上，那么播客封面是最直观的呈现。我在乎一处字体的取舍，一次构图的克制，一个不安全但成立的配色组合。这些尝试共同绘制了我理想中的播客好封面。
+            我在乎字体的取舍、构图的克制，也在乎那些冒险却成立的配色。播客集邮册把这些具体的选择放在一起，让声音之外的表达也能被看见、被记住。
           </p>
           <p className="manifesto-legal">
             本站为非商业的民间设计索引，与小宇宙无官方关联。封面、节目名称及相关标识归各自创作者与节目所有；
@@ -444,8 +444,8 @@ export default function HomeClient({
       <footer id="site-footer">
         <div className="footer-mark">集</div>
         <div>
-          <b>小宇宙集邮册</b>
-          <p>一份关于中文播客封面的民间观察</p>
+          <b>播客集邮册</b>
+          <p>收藏声音被听见之前的第一眼</p>
         </div>
         <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
           从头回看 ↑
