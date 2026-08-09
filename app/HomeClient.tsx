@@ -521,11 +521,11 @@ export default function HomeClient({
                     )}
                   </>
                 )}
-                <button onClick={() => toggleCollect(selected.id)}>
+                <button className="collect-action" onClick={() => toggleCollect(selected.id)}>
                   {collected.includes(selected.id) ? "✓ 已贴进我的集邮册" : "＋ 贴进我的集邮册"}
                 </button>
-                <a href={selected.url} target="_blank" rel="noreferrer">
-                  去小宇宙听节目 ↗
+                <a className="listen-action" href={selected.url} target="_blank" rel="noreferrer">
+                  <span>去小宇宙听节目</span><span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>

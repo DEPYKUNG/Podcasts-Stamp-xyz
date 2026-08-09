@@ -77,6 +77,14 @@ test("random detail supports shuffle keyboard controls while Escape closes",asyn
   assert.match(page,/(?:event\.key|event\.code)\s*===?\s*["'](?: |Space)["']/);
   assert.match(page,/(?:randomMode|isRandom|randomBrowse|detailMode)[\s\S]{0,500}(?:shuffle|nextRandom|changeRandom|换一换)/i);});
 
+test("random detail actions keep labels intact and stack as full-width controls on narrow screens",async()=>{const [page,css]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/globals.css",import.meta.url),"utf8")]);
+  assert.match(page,/className="collect-action"/);assert.match(page,/className="listen-action"/);
+  assert.match(css,/\.modal-actions button[\s\S]{0,500}white-space:\s*nowrap/);
+  assert.match(css,/\.modal-actions a[\s\S]{0,500}white-space:\s*nowrap/);
+  assert.match(css,/\.random-mode \.modal-actions \.listen-action[\s\S]{0,300}flex-basis:\s*100%/);
+  assert.match(css,/@media \(max-width:\s*760px\)[\s\S]*\.modal-actions[\s\S]{0,250}grid-template-columns:\s*1fr/);
+});
+
 test("Cover Flow is a separate ordered browsing entry and component",async()=>{const [page,flow]=await Promise.all([readFile(new URL("../app/HomeClient.tsx",import.meta.url),"utf8"),readFile(new URL("../app/CoverFlow.tsx",import.meta.url),"utf8")]);
   assert.match(page,/import\s+CoverFlow\s+from\s+["']\.\/CoverFlow["']/);
   assert.match(page,/封面流/);
