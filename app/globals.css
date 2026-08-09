@@ -1078,16 +1078,23 @@ footer p {
 .modal-actions {
   align-items: center;
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
 }
 
 .modal-actions button {
+  align-items: center;
   background: var(--ink);
   border: 0;
   color: var(--paper);
   cursor: pointer;
+  display: inline-flex;
   font-size: 12px;
+  justify-content: center;
+  line-height: 1.25;
+  min-height: 44px;
   padding: 14px 17px;
+  white-space: nowrap;
 }
 
 .modal-actions .shuffle-again {
@@ -1104,7 +1111,10 @@ footer p {
   display: inline-flex;
   gap: 9px;
   min-height: 44px;
+  min-width: 96px;
 }
+
+.modal-actions .collect-action { min-width: 178px; }
 
 .shuffle-button:active { transform: scale(.97); }
 .shuffle-button:disabled { cursor: default; opacity: .45; }
@@ -1466,9 +1476,22 @@ footer p {
 }
 
 .modal-actions a {
+  align-items: center;
   border-bottom: 1px solid;
+  display: inline-flex;
   font-size: 12px;
+  gap: 8px;
+  line-height: 1.25;
   padding: 6px 0;
+  white-space: nowrap;
+}
+
+.random-mode .modal-actions .listen-action {
+  border: 1px solid var(--ink);
+  flex-basis: 100%;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 12px 15px;
 }
 
 @media (max-width: 1050px) {
@@ -1695,8 +1718,24 @@ footer p {
   }
 
   .modal-actions {
-    align-items: flex-start;
-    flex-direction: column;
+    align-items: stretch;
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .modal-actions button,
+  .modal-actions .collect-action,
+  .modal-actions a {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .modal-actions a {
+    border: 1px solid var(--ink);
+    justify-content: space-between;
+    min-height: 44px;
+    padding: 12px 15px;
   }
 }
 
