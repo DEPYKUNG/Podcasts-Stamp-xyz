@@ -1,8 +1,8 @@
-# 小宇宙集邮册 · XYZ Stamp Album
+# 播客集邮册 · Podcast Stamp Album
 
-一个由管理员人工精选小宇宙播客封面的轻量视觉索引，按设计语言（字体为主 / 图形符号 / 插画手绘 / 影像人像）归类。公开页提供搜索、筛选、随机抽取、详情和本地收藏体验；管理员在私有后台人工填写节目资料与封面链接。
+一个由编者人工精选中文播客封面的轻量视觉索引，按设计语言（字体为主 / 图形符号 / 插画手绘 / 影像人像）归类。公开页提供搜索、筛选、随机抽取、详情和本地收藏体验；管理员在私有后台人工填写节目资料与封面链接。当前节目链接与封面来源以小宇宙为主，但产品品牌与收藏视野面向中文播客。
 
-A human-curated visual index of Xiaoyuzhou podcast covers, grouped by design language, with search, filter, random-pick, detail, and device-local bookmark interactions. Administrators manually enter podcast metadata and an external cover URL in the private desk.
+A human-curated visual index of Chinese podcast covers, grouped by design language, with search, filter, random-pick, detail, and device-local bookmark interactions. Current outbound links and artwork sources primarily come from Xiaoyuzhou; administrators manually enter podcast metadata and an external cover URL in the private desk.
 
 ## 数据边界 · Data boundaries
 
