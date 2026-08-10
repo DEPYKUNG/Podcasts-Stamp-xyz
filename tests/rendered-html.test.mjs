@@ -61,7 +61,7 @@ async function withWorker({ config, persistTo }, check) {
 test("homepage HTML directly contains current published database content without seed fallback", async () => {
   const state = await mkdtemp(join(tmpdir(), "podcast-stamp-live-"));
   try {
-    await run(wranglerBin, ["d1", "execute", "site-creator-d1", "--config", builtConfig, "--local", "--persist-to", state, "--file", resolve(projectRoot, "tests/fixtures/homepage-live-data.sql"), "--yes"]);
+    await run(wranglerBin, ["d1", "execute", "DB", "--config", builtConfig, "--local", "--persist-to", state, "--file", resolve(projectRoot, "tests/fixtures/homepage-live-data.sql"), "--yes"]);
     await withWorker({ config: builtConfig, persistTo: state }, async (response) => {
       assert.equal(response.status, 200);
       const html = await response.text();
